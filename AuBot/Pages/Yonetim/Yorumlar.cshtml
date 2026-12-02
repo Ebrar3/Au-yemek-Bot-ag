@@ -1,0 +1,239 @@
+@page
+@using AuBot.Models
+@using AuBot.Services
+@model AuBot.Pages.Yonetim.YorumlarModel
+@{
+    ViewData["Title"] = "Yorum Moderasyonu";
+}
+
+<!-- Üst Başlık -->
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+    <div>
+        <h1 class="h3 fw-bold mb-1">💬 Öğrenci Yorumları Moderasyonu</h1>
+        <small class="text-muted">
+            Öğrencilerin yemeklere verdiği 1–5 puanları ve yorumları inceleyin, onaylayın, yayından kaldırın veya silin.
+        </small>
+    </div>
+
+    <div class="d-flex flex-wrap gap-2">
+        @if (Model.OnayBekleyenSayi > 0)
+        {
+            <form method="post" asp-page-handler="TumunuOnayla" class="d-inline"
+                  onsubmit="return confirm('Onay bekleyen @Model.OnayBekleyenSayi yorumun tamamını onaylamak istiyor musunuz?')">
+                <input type="hidden" name="DurumFiltresi" value="@Model.DurumFiltresi" />
+                <input type="hidden" name="PuanFiltresi" value="@Model.PuanFiltresi" />
+                <input type="hidden" name="Arama" value="@Model.Arama" />
+                <button type="submit" class="btn btn-success btn-sm fw-semibold">
+                    ✅ Bekleyenlerin Tümünü Onayla (@Model.OnayBekleyenSayi)
+                </button>
+            </form>
+        }
+
+        <form method="post" asp-page-handler="OrnekYorumOlustur" class="d-inline">
+            <button type="submit" class="btn btn-outline-primary btn-sm">
+                🧪 Örnek Öğrenci Yorumları Ekle
+            </button>
+        </form>
+
+        <a asp-page="/Yonetim/Index" class="btn btn-outline-secondary btn-sm">
+            ◀ Yönetici Paneline Dön
+        </a>
+    </div>
+</div>
+
+<!-- KPI Özet Kartları -->
+<div class="row g-3 mb-4">
+    <div class="col-6 col-lg-3">
+        <div class="card border-primary shadow-sm h-100">
+            <div class="card-body py-3">
+                <div class="small text-muted fw-semibold text-uppercase">Toplam Değerlendirme</div>
+                <div class="fs-2 fw-bold text-primary">@Model.ToplamSayi</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-lg-3">
+        <div class="card border-warning shadow-sm h-100">
+            <div class="card-body py-3">
+                <div class="small text-muted fw-semibold text-uppercase">⏳ Onay Bekleyen</div>
+                <div class="fs-2 fw-bold text-warning">@Model.OnayBekleyenSayi</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-lg-3">
+        <div class="card border-success shadow-sm h-100">
+            <div class="card-body py-3">
+                <div class="small text-muted fw-semibold text-uppercase">✅ Onaylanan</div>
+                <div class="fs-2 fw-bold text-success">@Model.OnaylananSayi</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-lg-3">
+        <div class="card border-info shadow-sm h-100">
+            <div class="card-body py-3">
+                <div class="small text-muted fw-semibold text-uppercase">⭐ Ortalama Puan</div>
+                <div class="fs-2 fw-bold text-info">
+                    @(Model.ToplamSayi > 0 ? $"{Model.OrtalamaPuan:0.0} / 5" : "—")
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Filtreleme ve Arama Çubuğu -->
+<form method="get" class="card shadow-sm mb-4">
+    <div class="card-body row g-2 align-items-end">
+        <div class="col-md-3">
+            <label class="form-label small text-muted mb-1">Onay Durumu</label>
+            <select asp-for="DurumFiltresi" class="form-select">
+                <option value="">Tümü (@Model.ToplamSayi)</option>
+                <option value="bekleyen">⏳ Onay Bekleyenler (@Model.OnayBekleyenSayi)</option>
+                <option value="onayli">✅ Onaylananlar (@Model.OnaylananSayi)</option>
+            </select>
+        </div>
+        <div class="col-md-2">
+            <label class="form-label small text-muted mb-1">Puan Filtresi</label>
+            <select asp-for="PuanFiltresi" class="form-select">
+                <option value="">Tüm Puanlar</option>
+                <option value="5">⭐⭐⭐⭐⭐ (5)</option>
+                <option value="4">⭐⭐⭐⭐ (4)</option>
+                <option value="3">⭐⭐⭐ (3)</option>
+                <option value="2">⭐⭐ (2)</option>
+                <option value="1">⭐ (1)</option>
+            </select>
+        </div>
+        <div class="col-md-5">
+            <label class="form-label small text-muted mb-1">Yemek, Yorum veya Öğrenci Ara</label>
+            <input asp-for="Arama" class="form-control" placeholder="Örn: Çorba, sıcak, ogrenci@aubot.edu.tr..." />
+        </div>
+        <div class="col-md-2 d-flex gap-1">
+            <button type="submit" class="btn btn-primary w-100">Filtrele</button>
+            <a asp-page="/Yonetim/Yorumlar" class="btn btn-outline-secondary">Sıfırla</a>
+        </div>
+    </div>
+</form>
+
+<!-- Yorum Listesi Tablosu -->
+<div class="card shadow-sm">
+    <div class="card-header bg-light d-flex justify-content-between align-items-center">
+        <span class="fw-semibold">📋 Değerlendirme ve Yorum Kayıtları</span>
+        <span class="badge bg-secondary">@Model.Degerlendirmeler.Count kayıt gösteriliyor</span>
+    </div>
+
+    <div class="card-body p-0">
+        @if (!Model.Degerlendirmeler.Any())
+        {
+            <div class="p-5 text-center text-muted">
+                <p class="mb-2">Seçilen kriterlere uygun öğrenci yorumu bulunamadı.</p>
+                @if (Model.ToplamSayi == 0)
+                {
+                    <p class="small mb-3">
+                        Henüz kayıtlı değerlendirme yoksa yukarıdaki <strong>"🧪 Örnek Öğrenci Yorumları Ekle"</strong> butonuyla moderasyon akışını hemen test edebilirsiniz.
+                    </p>
+                }
+            </div>
+        }
+        else
+        {
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Durum</th>
+                            <th>Yemek & Menü</th>
+                            <th>Öğrenci</th>
+                            <th class="text-center">Puan</th>
+                            <th style="min-width: 260px;">Yorum</th>
+                            <th>Tarih</th>
+                            <th class="text-end" style="min-width: 190px;">Moderasyon İşlemi</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var item in Model.Degerlendirmeler)
+                        {
+                            <tr class="@(!item.Onaylandi ? "table-warning bg-opacity-25" : "")">
+                                <td>
+                                    @if (item.Onaylandi)
+                                    {
+                                        <span class="badge bg-success">✅ Onaylı</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-warning text-dark">⏳ Onay Bekliyor</span>
+                                    }
+                                </td>
+                                <td>
+                                    <div class="fw-semibold">@(item.Yemek?.Ad ?? $"Yemek #{item.YemekId}")</div>
+                                    <div class="small text-muted">
+                                        @if (item.Menu != null)
+                                        {
+                                            <span>@item.Menu.Tarih.ToString("dd.MM.yyyy") – @MenuIslemleri.OgunAdi(item.Menu.Ogun)</span>
+                                        }
+                                        @if (item.Yemek?.Kategori != null)
+                                        {
+                                            <span class="badge bg-light text-dark border ms-1">@item.Yemek.Kategori.Ad</span>
+                                        }
+                                    </div>
+                                </td>
+                                <td class="small">
+                                    👤 @(string.IsNullOrWhiteSpace(item.KullaniciId) ? "Anonim" : item.KullaniciId)
+                                </td>
+                                <td class="text-center">
+                                    <span class="badge @(item.Puan >= 4 ? "bg-success" : item.Puan == 3 ? "bg-info text-dark" : "bg-danger") fs-6">
+                                        ⭐ @item.Puan / 5
+                                    </span>
+                                </td>
+                                <td class="small">
+                                    @if (string.IsNullOrWhiteSpace(item.Yorum))
+                                    {
+                                        <span class="text-muted fst-italic">(Yorum metni girilmemiş, yalnızca puan)</span>
+                                    }
+                                    else
+                                    {
+                                        @item.Yorum
+                                    }
+                                </td>
+                                <td class="small text-muted text-nowrap">
+                                    @item.Tarih.ToString("dd.MM.yyyy HH:mm")
+                                </td>
+                                <td class="text-end text-nowrap">
+                                    @if (!item.Onaylandi)
+                                    {
+                                        <form method="post" asp-page-handler="Onayla" asp-route-id="@item.Id" class="d-inline">
+                                            <input type="hidden" name="DurumFiltresi" value="@Model.DurumFiltresi" />
+                                            <input type="hidden" name="PuanFiltresi" value="@Model.PuanFiltresi" />
+                                            <input type="hidden" name="Arama" value="@Model.Arama" />
+                                            <button type="submit" class="btn btn-sm btn-success" title="Onayla ve Yayınla">
+                                                ✅ Onayla
+                                            </button>
+                                        </form>
+                                    }
+                                    else
+                                    {
+                                        <form method="post" asp-page-handler="OnayiKaldir" asp-route-id="@item.Id" class="d-inline">
+                                            <input type="hidden" name="DurumFiltresi" value="@Model.DurumFiltresi" />
+                                            <input type="hidden" name="PuanFiltresi" value="@Model.PuanFiltresi" />
+                                            <input type="hidden" name="Arama" value="@Model.Arama" />
+                                            <button type="submit" class="btn btn-sm btn-outline-warning text-dark" title="Yayından Kaldır">
+                                                ⏸️ Gizle
+                                            </button>
+                                        </form>
+                                    }
+
+                                    <form method="post" asp-page-handler="Sil" asp-route-id="@item.Id" class="d-inline ms-1"
+                                          onsubmit="return confirm('#@item.Id numaralı öğrenci yorumunu kalıcı olarak silmek istediğinize emin misiniz?')">
+                                        <input type="hidden" name="DurumFiltresi" value="@Model.DurumFiltresi" />
+                                        <input type="hidden" name="PuanFiltresi" value="@Model.PuanFiltresi" />
+                                        <input type="hidden" name="Arama" value="@Model.Arama" />
+                                        <button type="submit" class="btn btn-sm btn-outline-danger" title="Kalıcı Sil">
+                                            🗑️ Sil
+                                        </button>
+                                    </form>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </div>
+</div>

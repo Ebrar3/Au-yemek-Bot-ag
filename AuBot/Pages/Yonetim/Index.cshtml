@@ -23,14 +23,18 @@
             </p>
         </div>
         <div class="col-lg-5 text-lg-end d-flex flex-wrap gap-2 justify-content-lg-end">
+            <a asp-page="/Yonetim/Yorumlar" class="btn btn-info text-dark fw-semibold">
+                💬 Yorum Moderasyonu
+                @if (Model.OnayBekleyenYorumSayisi > 0)
+                {
+                    <span class="badge bg-danger ms-1">@Model.OnayBekleyenYorumSayisi</span>
+                }
+            </a>
             <a asp-page="/Menuler/ExcelYukle" class="btn btn-warning fw-semibold">
                 📥 Excel Menü Yükle
             </a>
             <a asp-page="/Menuler/Ekle" class="btn btn-success fw-semibold">
                 ➕ Yeni Menü Ekle
-            </a>
-            <a asp-page="/Yemekler/Ekle" class="btn btn-outline-light">
-                🍲 Yeni Yemek Ekle
             </a>
         </div>
     </div>
@@ -111,52 +115,74 @@
 
 <!-- 2) Hızlı Yönetim Modülleri -->
 <div class="row g-3 mb-4">
-    <div class="col-md-4">
+    <div class="col-md-6 col-xl-3">
         <div class="card shadow-sm h-100">
             <div class="card-body d-flex flex-column justify-content-between">
                 <div>
-                    <h2 class="h5 fw-bold mb-1">📋 Menü & Takvim Yönetimi</h2>
+                    <h2 class="h5 fw-bold mb-1">📋 Menü & Takvim</h2>
                     <p class="small text-muted mb-3">
-                        Aylık takvim üzerinde öğle, akşam ve vejetaryen menüleri görüntüleyin, yeni menü ekleyin veya mevcut menüleri düzenleyin.
+                        Aylık takvim üzerinde öğle, akşam ve vejetaryen menüleri yönetin veya Excel'den aktarın.
                     </p>
                 </div>
                 <div class="d-flex gap-2">
-                    <a asp-page="/Menuler/Index" class="btn btn-primary btn-sm w-100">Menü Yönetimi</a>
+                    <a asp-page="/Menuler/Index" class="btn btn-primary btn-sm w-100">Menüler</a>
                     <a asp-page="/Menuler/ExcelYukle" class="btn btn-outline-primary btn-sm w-100">Excel Yükle</a>
                 </div>
             </div>
         </div>
     </div>
 
-    <div class="col-md-4">
-        <div class="card shadow-sm h-100">
+    <div class="col-md-6 col-xl-3">
+        <div class="card shadow-sm h-100 border-warning">
             <div class="card-body d-flex flex-column justify-content-between">
                 <div>
-                    <h2 class="h5 fw-bold mb-1">🍲 Yemek Havuzu (CRUD)</h2>
+                    <div class="d-flex justify-content-between align-items-center mb-1">
+                        <h2 class="h5 fw-bold mb-0">💬 Yorum Moderasyonu</h2>
+                        @if (Model.OnayBekleyenYorumSayisi > 0)
+                        {
+                            <span class="badge bg-warning text-dark">@Model.OnayBekleyenYorumSayisi bekliyor</span>
+                        }
+                    </div>
                     <p class="small text-muted mb-3">
-                        Sistemde kayıtlı <strong>@Model.ToplamYemekSayisi</strong> yemeğin adını, kategorisini ve kalori değerlerini yönetin.
+                        Toplam <strong>@Model.ToplamDegerlendirmeSayisi</strong> öğrenci değerlendirmesini onaylayın, gizleyin veya silin.
                     </p>
                 </div>
                 <div class="d-flex gap-2">
-                    <a asp-page="/Yemekler/Index" class="btn btn-success btn-sm w-100">Yemek Listesi</a>
-                    <a asp-page="/Yemekler/Ekle" class="btn btn-outline-success btn-sm w-100">+ Yeni Yemek</a>
+                    <a asp-page="/Yonetim/Yorumlar" class="btn btn-warning text-dark btn-sm w-100 fw-semibold">Yorumları Yönet</a>
                 </div>
             </div>
         </div>
     </div>
 
-    <div class="col-md-4">
+    <div class="col-md-6 col-xl-3">
         <div class="card shadow-sm h-100">
             <div class="card-body d-flex flex-column justify-content-between">
                 <div>
-                    <h2 class="h5 fw-bold mb-1">📂 Kategori Yönetimi</h2>
+                    <h2 class="h5 fw-bold mb-1">🍲 Yemek Havuzu</h2>
                     <p class="small text-muted mb-3">
-                        Excel sütun sırasıyla eşleşen yemek kategorilerini (@string.Join(", ", Model.Kategoriler.Select(k => $"{k.Ad} ({k.YemekSayisi})"))) düzenleyin.
+                        Sistemde kayıtlı <strong>@Model.ToplamYemekSayisi</strong> yemeğin adını, kategorisini ve kalorisini yönetin.
+                    </p>
+                </div>
+                <div class="d-flex gap-2">
+                    <a asp-page="/Yemekler/Index" class="btn btn-success btn-sm w-100">Yemekler</a>
+                    <a asp-page="/Yemekler/Ekle" class="btn btn-outline-success btn-sm w-100">+ Ekle</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-6 col-xl-3">
+        <div class="card shadow-sm h-100">
+            <div class="card-body d-flex flex-column justify-content-between">
+                <div>
+                    <h2 class="h5 fw-bold mb-1">📂 Kategoriler</h2>
+                    <p class="small text-muted mb-3">
+                        Excel sütun sırasıyla eşleşen kategorileri (@string.Join(", ", Model.Kategoriler.Select(k => $"{k.Ad} ({k.YemekSayisi})"))) düzenleyin.
                     </p>
                 </div>
                 <div class="d-flex gap-2">
                     <a asp-page="/Kategoriler/Index" class="btn btn-info text-dark btn-sm w-100">Kategoriler</a>
-                    <a asp-page="/Kategoriler/Ekle" class="btn btn-outline-secondary btn-sm w-100">+ Yeni Kategori</a>
+                    <a asp-page="/Kategoriler/Ekle" class="btn btn-outline-secondary btn-sm w-100">+ Ekle</a>
                 </div>
             </div>
         </div>

@@ -49,6 +49,8 @@ public class IndexModel : PageModel
     public int ToplamKategoriSayisi { get; set; }
     public int ToplamExcelYuklemeSayisi { get; set; }
     public int ToplamUyariSayisi { get; set; }
+    public int ToplamDegerlendirmeSayisi { get; set; }
+    public int OnayBekleyenYorumSayisi { get; set; }
 
     // Bugünün Menü Durumu
     public DateOnly Bugun { get; set; }
@@ -131,6 +133,10 @@ public class IndexModel : PageModel
         ToplamUyariSayisi = SonExcelYuklemeleri
             .Where(x => !string.IsNullOrWhiteSpace(x.Uyarilar))
             .Sum(x => x.Uyarilar!.Split('\n', StringSplitOptions.RemoveEmptyEntries).Length);
+
+        // 6) Yorum Moderasyonu İstatistikleri
+        ToplamDegerlendirmeSayisi = await _context.Degerlendirmeler.CountAsync();
+        OnayBekleyenYorumSayisi = await _context.Degerlendirmeler.CountAsync(d => !d.Onaylandi);
     }
 
     public string AyAdiGetir(int yil, int ay)
