@@ -1,10 +1,19 @@
-﻿# AÜ Yemekhane Asistanı (Aü Bot)
+﻿# 🍽️ AÜ Yemekhane Asistanı (Aü Bot)
 
 **BLM4581 Ağ Tabanlı Teknolojiler ve Uygulamaları – Dönem Projesi (2026–2027 Güz)**
 
-Ankara Üniversitesi öğrencilerinin ve personelinin aylık yemekhane menülerine hızlıca ulaşmasını, yemekleri puanlamasını ve seçenek/buton tabanlı etkileşimli sohbet botu (Web + Telegram + Mobil API) üzerinden menü sorgulamasını sağlayan ASP.NET Core Razor Pages web portalı.
+Ankara Üniversitesi yemekhanelerinin aylık Excel (`.xlsx`) formatında yayınlanan **Öğle, Akşam ve Vejetaryen** menülerini otomatik okuyup veritabanına aktaran, öğrencilerin günlük menülere ve aylık takvime kalori bilgileriyle hızlıca ulaşmasını, yemekleri puanlayıp yorumlamasını ve seçenek/buton tabanlı etkileşimli sohbet botu (Web + Telegram + Mobil API) üzerinden menü sorgulamasını sağlayan **ASP.NET Core 10 Razor Pages** web portalıdır.
 
-## Grup Üyeleri
+---
+
+## 🔗 Proje Bağlantıları
+
+- **GitHub Deposu:** [https://github.com/Ebrar3/Au-yemek-Bot-ag](https://github.com/Ebrar3/Au-yemek-Bot-ag)
+- **Google Drive Klasörü (Haftalık Videolar, Plan Belgesi ve Sunumlar):** [📁 Aü Bot – Google Drive Klasörü](https://drive.google.com/drive/folders/1gdzgAqUthiMHn-1JxiCzeMu-EAfMtFEu)
+
+---
+
+## 👥 Grup Üyeleri ve Haftalık Liderlik Takvimi
 
 | Ad Soyad | Öğrenci No | GitHub | Lider Olduğu Haftalar |
 |---|---|---|---|
@@ -12,51 +21,106 @@ Ankara Üniversitesi öğrencilerinin ve personelinin aylık yemekhane menüleri
 | **Arife Ebrar Üstüner** | 23291207 | [@Ebrar3](https://github.com/Ebrar3) | 4., 5. ve 6. haftalar |
 | **Efe Can Seymen** | 23291006 | [@efecanseymen](https://github.com/efecanseymen) | 7., 8. ve 9. haftalar |
 
-## Kullanılan Teknolojiler
+---
 
-- **Web Çatısı:** ASP.NET Core Razor Pages (.NET 9 / .NET 10)
-- **Veritabanı:** Microsoft SQL Server (LocalDB) & Entity Framework Core (Code-First, Migration)
-- **Kimlik Doğrulama & Roller:** ASP.NET Core Identity (`Yönetici`, `Öğrenci`) + Mobil istemci için JWT
-- **Web API & Dokümantasyon:** ASP.NET Core Web API + Swagger UI (`Swashbuckle`)
-- **Harici API:** Telegram Bot API (`Telegram.Bot`)
-- **Excel İçe Aktarma:** `ClosedXML` (Üniversitenin aylık öğle ve akşam Excel menülerinin otomatik ayrıştırılması)
-- **Arayüz:** Bootstrap 5
+## 🛠️ Kullanılan Teknolojiler ve Mimariler
 
-## Sohbet Botu İşleyişi (Seçenek / Buton Tabanlı)
+- **Web Çatısı:** ASP.NET Core 10 Razor Pages (`net10.0`)
+- **Veritabanı & ORM:** Microsoft SQL Server LocalDB (`AuBotDb`) + Entity Framework Core 10 (Code-First, Migration, Seed Data)
+- **Kimlik Doğrulama & Yetkilendirme:** ASP.NET Core Identity (`Yonetici` ve `Ogrenci` rolleri, `[Authorize(Roles = "Yonetici")]`)
+- **Excel Menü Ayrıştırma:** `ClosedXML` (`0.104.2`) — Gerçek Ekim ve Kasım 2026 Öğle/Akşam/Vejetaryen Excel listelerinin otomatik ayrıştırılması, Regex ile kalori çıkarımı ve hatalı tarih/kalori otomatik düzeltmesi
+- **Arayüz:** Bootstrap 5 (mobil uyumlu / responsive tasarım)
+- **Planlanan / Sıradaki Modüller (6–9. Haftalar):** RESTful Web API + Swagger UI (`Swashbuckle`), Seçenek/Buton Tabanlı Web Sohbet Botu, Telegram Bot API (`Telegram.Bot`) ve `Chart.js` İstatistik Grafikleri
 
-Sohbet ekranı açıldığında kullanıcı metin yazmak zorunda kalmadan tıklanabilir seçenek butonlarıyla ilerler:
-- **Varsayılan Açılış:** Bugünün **Öğle Menüsü** (yemekler, kaloriler ve ortalama puanlar) gösterilir.
-- **Seçenekler:**
-  - `⭐ Puanlama`: Seçili öğündeki yemeklere 1–5 arası puan verme
-  - `🌙 Akşam Yemeği` / `☀️ Öğle Yemeği`: Aynı günün diğer öğününe geçiş
-  - `⏭️ Ertesi Günün Öğle Yemeği`: Sonraki günün öğle menüsüne geçiş
-  - `⏮️ Önceki Günün Öğle Yemeği`: İleri tarihe geçildikten sonra önceki güne dönüş
-  - `🆘 Yardım`: Hata/öneri bildirimi için ekip iletişim e-posta adresinin gösterimi
+---
 
-## Kurulum ve Çalıştırma Adımları
+## ✅ Tamamlanan Modüller ve Özellikler
+
+### Öğrenci & Ziyaretçi Ekranları
+- **Bugünün Menüsü (`/`):** Tarih seçici, Önceki/Sonraki Gün geçişi ve **☀️ Öğle / 🌙 Akşam / 🥗 Vejetaryen** sekmeli menü + kalori görünümü.
+- **Aylık Yemek Takvimi (`/Takvim`):** Ay bazlı 7 sütunlu takvim, öğün türü filtresi ve yemek adı araması.
+- **Yemek Havuzu ve Kategoriler (`/Yemekler`, `/Kategoriler`):** Arama/filtreleme destekli yemek listesi, kalori bilgisi ve yemek detay sayfası.
+- **Kullanıcı Hesapları (`/Hesap/Giris`, `/Hesap/Kayit`, `/Hesap/Cikis`):** ASP.NET Core Identity ile kayıt (otomatik `Ogrenci` rolü), çerez tabanlı giriş ve güvenli çıkış.
+
+### Yönetici Paneli (`Yonetici` Rolü Gerekir)
+- **Yönetici Kontrol Paneli (`/Yonetim`):** Toplam menü/yemek/kategori/Excel aktarım KPI kartları, bugünün 3 öğün menü durumu, aylık menü doluluk tablosu ve hızlı yönetim modülleri.
+- **Aylık Excel Menü Yükleme (`/Menuler/ExcelYukle`):** `.xlsx` dosyalarından tek tıkla menü aktarımı, baskın aya göre hatalı tarih tespiti/düzeltmesi (örn. `30.10.2026` → `30.11.2026`), kalori toplamı doğrulaması ve `MenuYuklemeleri` yükleme geçmişi.
+- **Menü, Yemek ve Kategori CRUD (`/Menuler`, `/Yemekler`, `/Kategoriler`):** Takvim üzerinden yeni menü ekleme, canlı kalori hesaplama, düzenleme ve silme.
+- **Öğrenci Yorumları Moderasyonu (`/Yonetim/Yorumlar`):** Öğrenci puan/yorumlarını durum ve puana göre filtreleme, onaylama, yayından gizleme, toplu onaylama ve kalıcı silme.
+
+---
+
+## 🗄️ Veritabanı Tabloları
+
+- **Proje Tabloları:** `Kategoriler` (1–N) `Yemekler`, `Menuler` (N–N, `MenuYemekleri` ara tablosu ile) `Yemekler`, `MenuYuklemeleri` (1–N `SetNull`) `Menuler`, `Degerlendirmeler` (`MenuId`, `YemekId`, `Puan`, `Yorum`, `Onaylandi`).
+- **ASP.NET Core Identity Tabloları:** `AspNetUsers`, `AspNetRoles`, `AspNetUserRoles`, `AspNetUserClaims`, `AspNetRoleClaims`, `AspNetUserLogins`, `AspNetUserTokens`.
+
+---
+
+## 🚀 Kurulum ve Çalıştırma Adımları
 
 ### 1. Depoyu Klonlayın
 ```bash
 git clone https://github.com/Ebrar3/Au-yemek-Bot-ag.git
-cd Au-yemek-Bot-ag/AuBot
+cd Au-yemek-Bot-ag
 ```
 
-### 2. Gizli Bilgileri (User Secrets) Tanımlayın
-Veritabanı şifresi veya Telegram Bot Token gibi gizli bilgiler depoya eklenmez:
+### 2. Uygulamayı Çalıştırın (Otomatik Veritabanı & Excel Kurulumu)
+Uygulama ilk kez başlatıldığında `Program.cs` içerisindeki başlangıç mekanizması:
+1. Bekleyen tüm **EF Core Migration** dosyalarını SQL Server LocalDB (`AuBotDb`) üzerinde otomatik uygular.
+2. `Yonetici` ve `Ogrenci` rollerini ve varsayılan demo hesaplarını oluşturur.
+3. `OrnekMenuler/` klasöründeki **5 gerçek Excel menü dosyasını** (Ekim & Kasım 2026 Öğle, Akşam ve Vejetaryen) otomatik olarak veritabanına aktarır.
+
+**Visual Studio ile:**
+- `AuBot.sln` çözüm dosyasını açın ve üstteki **▶ (Başlat / F5)** butonuna basın.
+
+**Terminal (CLI) ile:**
 ```bash
+cd AuBot
+dotnet run --launch-profile https
+```
+
+### 3. Demo Hesapları
+
+| Rol | E-posta | Şifre |
+|---|---|---|
+| **Yönetici** | `admin@aubot.edu.tr` | `Admin123` |
+| **Öğrenci** | `ogrenci@aubot.edu.tr` | `Ogrenci123` |
+
+### 4. Gizli Bilgiler (User Secrets – İlerleyen Haftalar İçin)
+Telegram Bot Token veya benzeri hassas anahtarlar kesinlikle depoya eklenmez:
+```bash
+cd AuBot
 dotnet user-secrets init
 dotnet user-secrets set "Telegram:BotToken" "TELEGRAM_BOT_TOKEN_BURAYA"
 ```
 
-### 3. Veritabanını Oluşturun (Migration)
-*(2. haftada EF Core kurulumu tamamlandığında aktif olacaktır)*
+---
+
+## 🌿 Git Branch ve İş Akışı Kuralları (6. Haftadan İtibaren)
+
+6. haftadan itibaren ekip içi geliştirme süreçleri doğrudan `main` dalı yerine **özellik dalları (feature branch)** ve **Pull Request (PR)** üzerinden yürütülecektir:
+
 ```bash
-dotnet ef database update
+# 1. Güncel main dalını çekin
+git checkout main
+git pull origin main
+
+# 2. Görevinize uygun yeni bir branch oluşturun
+git checkout -b hafta6/arife-swagger
+
+# 3. Değişiklikleri geliştirip commit ve push yapın
+git add .
+git commit -m "Hafta 6 (Arife): Swagger UI entegrasyonu ve API testleri"
+git push -u origin hafta6/arife-swagger
+
+# 4. GitHub üzerinden Pull Request (PR) açarak main dalına birleştirin
 ```
 
-### 4. Uygulamayı Çalıştırın
-```bash
-dotnet run
-```
-Tarayıcıdan `https://localhost:5001` (veya konsolda belirtilen `http://localhost:5xxx`) adresine gidin.
+---
 
+## 💬 Sohbet Botu İşleyişi (Seçenek / Buton Tabanlı – 7–8. Haftalar)
+
+Sohbet ekranı açıldığında kullanıcı metin yazmak zorunda kalmadan tıklanabilir seçenek butonlarıyla ilerler:
+- **Varsayılan Açılış:** Bugünün **Öğle Menüsü** (yemekler, kaloriler ve ortalama puanlar) gösterilir.
+- **Seçenekler:** `⭐ Puanlama`, `🌙 Akşam Yemeği` / `☀️ Öğle Yemeği`, `🥗 Vejetaryen Menü`, `⏭️ Ertesi Günün Menüsü`, `⏮️ Önceki Günün Menüsü`, `🆘 Yardım` (ekip iletişim e-postası).
