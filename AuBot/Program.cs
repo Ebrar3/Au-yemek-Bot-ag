@@ -1,8 +1,11 @@
+using System.Reflection;
+using System.Text.Json.Serialization;
 using AuBot.Data;
 using AuBot.Models;
 using AuBot.Services;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.OpenApi;
 
 static string? KlasorBul(string baslangicDizini, string hedefKlasor)
 {
@@ -36,6 +39,31 @@ var builder = WebApplication.CreateBuilder(new WebApplicationOptions
 
 // Add services to the container.
 builder.Services.AddRazorPages();
+builder.Services.AddControllers()
+    .AddJsonOptions(options =>
+    {
+        options.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter());
+    });
+builder.Services.AddEndpointsApiExplorer();
+
+// Swashbuckle (Swagger / OpenAPI) — Tüm Web API uç noktalarının dokümantasyonu ve canlı testi
+builder.Services.AddSwaggerGen(options =>
+{
+    options.SwaggerDoc("v1", new OpenApiInfo
+    {
+        Title = "Aü Bot Web API",
+        Version = "v1",
+        Description = "Ankara Üniversitesi Yemekhane Asistanı (Aü Bot) – Menüler, Yemekler ve Değerlendirmeler RESTful Web API servisleri."
+    });
+
+    var xmlDosyasi = $"{Assembly.GetExecutingAssembly().GetName().Name}.xml";
+    var xmlYolu = Path.Combine(AppContext.BaseDirectory, xmlDosyasi);
+    if (File.Exists(xmlYolu))
+    {
+        options.IncludeXmlComments(xmlYolu, includeControllerXmlComments: true);
+    }
+});
+
 builder.Services.AddDbContext<AuBotDbContext>(options =>
     options.UseSqlServer(builder.Configuration.GetConnectionString("AuBotDb")));
 
@@ -161,8 +189,18 @@ app.UseRouting();
 app.UseAuthentication();
 app.UseAuthorization();
 
+// Swagger UI (OpenAPI) — /swagger adresinden tüm API uç noktalarını inceleme ve test etme
+app.UseSwagger();
+app.UseSwaggerUI(options =>
+{
+    options.SwaggerEndpoint("/swagger/v1/swagger.json", "Aü Bot Web API v1");
+    options.RoutePrefix = "swagger";
+    options.DocumentTitle = "Aü Bot – Swagger API Dokümantasyonu";
+});
+
 app.UseStaticFiles();
 app.MapStaticAssets();
+app.MapControllers();
 app.MapRazorPages()
    .WithStaticAssets();
 
