@@ -4,9 +4,12 @@
     ViewData["Title"] = "Yemekler";
 }
 
-<div class="d-flex justify-content-between align-items-center mb-3">
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
     <h1 class="h3 mb-0">Yemek Listesi</h1>
-    <a asp-page="Ekle" class="btn btn-primary">+ Yeni Yemek Ekle</a>
+    <div class="d-flex gap-2">
+        <a asp-page="Siralama" class="btn btn-outline-warning text-dark fw-semibold">🏆 En Beğenilenler</a>
+        <a asp-page="Ekle" class="btn btn-primary">+ Yeni Yemek Ekle</a>
+    </div>
 </div>
 
 @if (TempData["Mesaj"] != null)
@@ -29,6 +32,8 @@
     <div class="col-md-3">
         <select asp-for="Siralama" class="form-select">
             <option value="ad">Ada göre (A–Z)</option>
+            <option value="puan_azalan">Puana göre (En yüksek)</option>
+            <option value="puan_artan">Puana göre (En düşük)</option>
             <option value="kalori_artan">Kaloriye göre (Artan)</option>
             <option value="kalori_azalan">Kaloriye göre (Azalan)</option>
         </select>
@@ -46,6 +51,7 @@
                     <th>Yemek Adı</th>
                     <th>Kategori</th>
                     <th>Kalori</th>
+                    <th>Ortalama Puan</th>
                     <th class="text-end">İşlemler</th>
                 </tr>
             </thead>
@@ -54,10 +60,26 @@
                 {
                     @foreach (var yemek in Model.Yemekler)
                     {
+                        var puanVar = Model.YemekPuanlari.TryGetValue(yemek.Id, out var puanBilgi);
                         <tr>
                             <td class="fw-semibold">@yemek.Ad</td>
                             <td><span class="badge bg-info text-dark">@yemek.Kategori?.Ad</span></td>
                             <td>@(yemek.Kalori.HasValue ? $"{yemek.Kalori} kkal" : "-")</td>
+                            <td>
+                                @if (puanVar)
+                                {
+                                    var rozet = puanBilgi.Ortalama >= 4.0 ? "bg-success"
+                                        : puanBilgi.Ortalama >= 3.0 ? "bg-info text-dark"
+                                        : puanBilgi.Ortalama >= 2.0 ? "bg-warning text-dark"
+                                        : "bg-danger";
+                                    <span class="badge @rozet">⭐ @puanBilgi.Ortalama.ToString("0.00")</span>
+                                    <small class="text-muted ms-1">(@puanBilgi.Sayi oy)</small>
+                                }
+                                else
+                                {
+                                    <span class="text-muted small">Henüz puanlanmadı</span>
+                                }
+                            </td>
                             <td class="text-end">
                                 <a asp-page="Detay" asp-route-id="@yemek.Id" class="btn btn-sm btn-outline-info">Detay</a>
                                 <a asp-page="Duzenle" asp-route-id="@yemek.Id" class="btn btn-sm btn-outline-primary">Düzenle</a>
@@ -69,7 +91,7 @@
                 else
                 {
                     <tr>
-                        <td colspan="4" class="text-center text-muted py-4">Arama kriterlerine uygun yemek bulunamadı.</td>
+                        <td colspan="5" class="text-center text-muted py-4">Arama kriterlerine uygun yemek bulunamadı.</td>
                     </tr>
                 }
             </tbody>

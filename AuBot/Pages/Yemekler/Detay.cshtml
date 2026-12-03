@@ -1,28 +1,127 @@
 @page "{id:int}"
+@using AuBot.Services
 @model AuBot.Pages.Yemekler.DetayModel
 @{
-    ViewData["Title"] = "Yemek Detayı";
+    ViewData["Title"] = $"Yemek Detayı – {Model.SeciliYemek.Ad}";
 }
 
-<h1 class="h3 mb-3">@Model.SeciliYemek.Ad</h1>
-
-<div class="card shadow-sm mb-3">
-    <div class="card-body">
-        <dl class="row mb-0">
-            <dt class="col-sm-3">Yemek Adı</dt>
-            <dd class="col-sm-9">@Model.SeciliYemek.Ad</dd>
-
-            <dt class="col-sm-3">Arama Adı</dt>
-            <dd class="col-sm-9"><code>@Model.SeciliYemek.AramaAdi</code></dd>
-
-            <dt class="col-sm-3">Kategori</dt>
-            <dd class="col-sm-9">@Model.SeciliYemek.Kategori?.Ad</dd>
-
-            <dt class="col-sm-3">Kalori</dt>
-            <dd class="col-sm-9">@(Model.SeciliYemek.Kalori.HasValue ? $"{Model.SeciliYemek.Kalori} kkal" : "Belirtilmemiş")</dd>
-        </dl>
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+    <h1 class="h3 mb-0">🍲 @Model.SeciliYemek.Ad</h1>
+    <div class="d-flex gap-2">
+        <a asp-page="Siralama" class="btn btn-outline-warning text-dark btn-sm">🏆 Puan Sıralaması</a>
+        <a asp-page="Duzenle" asp-route-id="@Model.SeciliYemek.Id" class="btn btn-primary btn-sm">Düzenle</a>
+        <a asp-page="Index" class="btn btn-secondary btn-sm">Listeye Dön</a>
     </div>
 </div>
 
-<a asp-page="Duzenle" asp-route-id="@Model.SeciliYemek.Id" class="btn btn-primary">Düzenle</a>
-<a asp-page="Index" class="btn btn-secondary">Listeye Dön</a>
+<div class="row g-4 mb-4">
+    <!-- Yemek Bilgileri -->
+    <div class="col-lg-6">
+        <div class="card shadow-sm h-100">
+            <div class="card-header bg-light fw-semibold">📋 Yemek Bilgileri</div>
+            <div class="card-body">
+                <dl class="row mb-0">
+                    <dt class="col-sm-4">Yemek Adı</dt>
+                    <dd class="col-sm-8 fw-semibold">@Model.SeciliYemek.Ad</dd>
+
+                    <dt class="col-sm-4">Arama Adı</dt>
+                    <dd class="col-sm-8"><code>@Model.SeciliYemek.AramaAdi</code></dd>
+
+                    <dt class="col-sm-4">Kategori</dt>
+                    <dd class="col-sm-8"><span class="badge bg-info text-dark">@Model.SeciliYemek.Kategori?.Ad</span></dd>
+
+                    <dt class="col-sm-4">Kalori</dt>
+                    <dd class="col-sm-8">@(Model.SeciliYemek.Kalori.HasValue ? $"{Model.SeciliYemek.Kalori} kkal" : "Belirtilmemiş")</dd>
+                </dl>
+            </div>
+        </div>
+    </div>
+
+    <!-- Ortalama Puan ve Dağılım -->
+    <div class="col-lg-6">
+        <div class="card shadow-sm h-100">
+            <div class="card-header bg-light fw-semibold">⭐ Öğrenci Puan Özeti</div>
+            <div class="card-body">
+                @if (Model.OrtalamaPuan.HasValue && Model.DegerlendirmeSayisi > 0)
+                {
+                    <div class="d-flex align-items-center gap-3 mb-3">
+                        <div class="display-5 fw-bold text-warning">
+                            @Model.OrtalamaPuan.Value.ToString("0.00")
+                        </div>
+                        <div>
+                            <div class="fw-semibold">5 üzerinden ortalama puan</div>
+                            <div class="small text-muted">Toplam @Model.DegerlendirmeSayisi onaylı değerlendirme</div>
+                        </div>
+                    </div>
+
+                    @for (var yildiz = 5; yildiz >= 1; yildiz--)
+                    {
+                        var adet = Model.PuanDagilimi.TryGetValue(yildiz, out var a) ? a : 0;
+                        var yuzde = Model.DegerlendirmeSayisi > 0
+                            ? (int)Math.Round(adet * 100.0 / Model.DegerlendirmeSayisi)
+                            : 0;
+                        <div class="d-flex align-items-center gap-2 mb-1 small">
+                            <span style="width: 34px;" class="text-nowrap">@yildiz ★</span>
+                            <div class="progress flex-grow-1" style="height: 8px;">
+                                <div class="progress-bar bg-warning" role="progressbar" style="width: @yuzde%"
+                                     aria-valuenow="@yuzde" aria-valuemin="0" aria-valuemax="100"></div>
+                            </div>
+                            <span style="width: 36px;" class="text-end text-muted">@adet</span>
+                        </div>
+                    }
+                }
+                else
+                {
+                    <div class="text-muted py-3 text-center">
+                        Bu yemek için henüz onaylı öğrenci değerlendirmesi bulunmuyor.
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Onaylı Öğrenci Yorumları -->
+<div class="card shadow-sm">
+    <div class="card-header bg-light d-flex justify-content-between align-items-center">
+        <span class="fw-semibold">💬 Onaylı Öğrenci Değerlendirmeleri</span>
+        <span class="badge bg-secondary">@Model.OnayliYorumlar.Count kayıt</span>
+    </div>
+    <div class="card-body">
+        @if (!Model.OnayliYorumlar.Any())
+        {
+            <p class="text-muted mb-0 text-center py-3">Henüz yayınlanmış öğrenci yorumu yok.</p>
+        }
+        else
+        {
+            <div class="list-group list-group-flush">
+                @foreach (var y in Model.OnayliYorumlar)
+                {
+                    <div class="list-group-item px-0">
+                        <div class="d-flex justify-content-between align-items-center mb-1">
+                            <div>
+                                <span class="badge @(y.Puan >= 4 ? "bg-success" : y.Puan == 3 ? "bg-info text-dark" : "bg-danger")">
+                                    ⭐ @y.Puan / 5
+                                </span>
+                                <span class="small fw-semibold ms-2">
+                                    👤 @(string.IsNullOrWhiteSpace(y.KullaniciId) ? "Öğrenci" : y.KullaniciId)
+                                </span>
+                                @if (y.Menu != null)
+                                {
+                                    <span class="small text-muted ms-2">
+                                        (@y.Menu.Tarih.ToString("dd.MM.yyyy") – @MenuIslemleri.OgunAdi(y.Menu.Ogun))
+                                    </span>
+                                }
+                            </div>
+                            <small class="text-muted">@y.Tarih.ToString("dd.MM.yyyy HH:mm")</small>
+                        </div>
+                        @if (!string.IsNullOrWhiteSpace(y.Yorum))
+                        {
+                            <p class="mb-0 small">@y.Yorum</p>
+                        }
+                    </div>
+                }
+            </div>
+        }
+    </div>
+</div>
