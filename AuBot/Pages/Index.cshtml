@@ -16,22 +16,26 @@
 
 <!-- Üst Karşılama ve Hızlı Erişim Alanı -->
 <div class="p-4 mb-4 bg-light rounded-3 border shadow-sm">
-    <div class="row align-items-center">
-        <div class="col-lg-8">
+    <div class="row align-items-center g-3">
+        <div class="col-lg-7">
             <h1 class="display-6 fw-bold text-primary mb-2">🍽️ AÜ Yemekhane Asistanı (Aü Bot)</h1>
-            <p class="fs-6 text-muted mb-3 mb-lg-0">
+            <p class="fs-6 text-muted mb-0">
                 Ankara Üniversitesi günlük öğle, akşam ve vejetaryen yemekhane menüleri, kalori değerleri ve aylık yemek takvimi.
             </p>
         </div>
-        <div class="col-lg-4 text-lg-end d-flex gap-2 justify-content-lg-end flex-wrap">
+        <div class="col-lg-5 text-lg-end d-flex gap-2 justify-content-lg-end flex-wrap">
             <a asp-page="/Takvim/Index"
                asp-route-Yil="@Model.GosterilenTarih.Year"
                asp-route-Ay="@Model.GosterilenTarih.Month"
                class="btn btn-primary">
                 📅 Aylık Takvim
             </a>
-            <a asp-page="/Yonetim/Index" class="btn btn-outline-dark">⚙️ Yönetici Paneli</a>
+            <a asp-page="/Degerlendirmeler/Ekle" class="btn btn-warning text-dark fw-semibold">⭐ Yemek Puanla</a>
             <a asp-page="/Yemekler/Index" class="btn btn-outline-secondary">🍲 Yemekler</a>
+            @if (User.IsInRole("Yonetici"))
+            {
+                <a asp-page="/Yonetim/Index" class="btn btn-outline-dark">⚙️ Yönetici Paneli</a>
+            }
         </div>
     </div>
 </div>
@@ -139,164 +143,44 @@
         <div class="tab-content" id="ogunTabContent">
             <!-- ÖĞLE YEMEĞİ SEKMESİ -->
             <div class="tab-pane fade @(ogleAktif ? "show active" : "")" id="ogle-pane" role="tabpanel" aria-labelledby="ogle-tab">
-                @if (Model.OgleMenusu == null)
+                <partial name="_GunlukMenuSekmesi" model="@(new GunlukMenuSekmesiViewModel
                 {
-                    <div class="text-center text-muted py-4">
-                        <p class="mb-2">Bu tarih için kayıtlı <strong>Öğle Yemeği</strong> menüsü bulunamadı.</p>
-                        <a asp-page="/Takvim/Index" class="btn btn-sm btn-outline-primary">Aylık Takvime Göz At</a>
-                    </div>
-                }
-                else if (Model.OgleMenusu.TatilMi)
-                {
-                    <div class="alert alert-warning mb-0">
-                        <strong>Resmi Tatil / Hizmet Dışı:</strong>
-                        @(string.IsNullOrWhiteSpace(Model.OgleMenusu.Aciklama) ? "Bugün öğle yemekhanesi kapalıdır." : Model.OgleMenusu.Aciklama)
-                    </div>
-                }
-                else
-                {
-                    var ogleToplam = Model.OgleMenusu.ToplamKalori
-                        ?? Model.OgleMenusu.MenuYemekleri.Sum(my => my.Yemek?.Kalori ?? 0);
-
-                    <div class="d-flex justify-content-between align-items-center mb-3">
-                        <h2 class="h5 mb-0">☀️ Öğle Yemeği Menüsü</h2>
-                        @if (ogleToplam > 0)
-                        {
-                            <span class="badge bg-success fs-6">Toplam Enerji: @ogleToplam kkal</span>
-                        }
-                    </div>
-
-                    <div class="row g-3">
-                        @foreach (var satir in Model.OgleMenusu.MenuYemekleri.OrderBy(my => my.Sira))
-                        {
-                            <div class="col-md-6">
-                                <div class="border rounded p-3 h-100 d-flex justify-content-between align-items-center bg-light">
-                                    <div>
-                                        <div class="small text-muted fw-semibold">
-                                            @(satir.Yemek?.Kategori?.Ad ?? $"{satir.Sira}. Çeşit")
-                                        </div>
-                                        <a asp-page="/Yemekler/Detay"
-                                           asp-route-id="@satir.YemekId"
-                                           class="fs-5 fw-bold text-dark text-decoration-none">
-                                            @satir.Yemek?.Ad
-                                        </a>
-                                    </div>
-                                    <span class="badge bg-white text-dark border fs-6">
-                                        @(satir.Yemek?.Kalori != null ? $"{satir.Yemek.Kalori} kkal" : "-")
-                                    </span>
-                                </div>
-                            </div>
-                        }
-                    </div>
-                }
+                    Menu = Model.OgleMenusu,
+                    Baslik = "☀️ Öğle Yemeği Menüsü",
+                    BosMesaj = "Öğle Yemeği menüsü",
+                    KapaliMesaj = "Bugün öğle yemekhanesi kapalıdır.",
+                    ReturnUrl = Url.Page("/Index", new { SeciliTarih = seciliStr, AktifOgun = OgunTuru.Ogle }) ?? "/",
+                    YemekPuanlari = Model.YemekPuanlari,
+                    KullaniciPuanlari = Model.KullaniciPuanlari
+                })" />
             </div>
 
             <!-- AKŞAM YEMEĞİ SEKMESİ -->
             <div class="tab-pane fade @(aksamAktif ? "show active" : "")" id="aksam-pane" role="tabpanel" aria-labelledby="aksam-tab">
-                @if (Model.AksamMenusu == null)
+                <partial name="_GunlukMenuSekmesi" model="@(new GunlukMenuSekmesiViewModel
                 {
-                    <div class="text-center text-muted py-4">
-                        <p class="mb-2">Bu tarih için kayıtlı <strong>Akşam Yemeği</strong> menüsü bulunamadı.</p>
-                        <a asp-page="/Takvim/Index" class="btn btn-sm btn-outline-primary">Aylık Takvime Göz At</a>
-                    </div>
-                }
-                else if (Model.AksamMenusu.TatilMi)
-                {
-                    <div class="alert alert-warning mb-0">
-                        <strong>Resmi Tatil / Hizmet Dışı:</strong>
-                        @(string.IsNullOrWhiteSpace(Model.AksamMenusu.Aciklama) ? "Bugün akşam yemekhanesi kapalıdır." : Model.AksamMenusu.Aciklama)
-                    </div>
-                }
-                else
-                {
-                    var aksamToplam = Model.AksamMenusu.ToplamKalori
-                        ?? Model.AksamMenusu.MenuYemekleri.Sum(my => my.Yemek?.Kalori ?? 0);
-
-                    <div class="d-flex justify-content-between align-items-center mb-3">
-                        <h2 class="h5 mb-0">🌙 Akşam Yemeği Menüsü</h2>
-                        @if (aksamToplam > 0)
-                        {
-                            <span class="badge bg-success fs-6">Toplam Enerji: @aksamToplam kkal</span>
-                        }
-                    </div>
-
-                    <div class="row g-3">
-                        @foreach (var satir in Model.AksamMenusu.MenuYemekleri.OrderBy(my => my.Sira))
-                        {
-                            <div class="col-md-6">
-                                <div class="border rounded p-3 h-100 d-flex justify-content-between align-items-center bg-light">
-                                    <div>
-                                        <div class="small text-muted fw-semibold">
-                                            @(satir.Yemek?.Kategori?.Ad ?? $"{satir.Sira}. Çeşit")
-                                        </div>
-                                        <a asp-page="/Yemekler/Detay"
-                                           asp-route-id="@satir.YemekId"
-                                           class="fs-5 fw-bold text-dark text-decoration-none">
-                                            @satir.Yemek?.Ad
-                                        </a>
-                                    </div>
-                                    <span class="badge bg-white text-dark border fs-6">
-                                        @(satir.Yemek?.Kalori != null ? $"{satir.Yemek.Kalori} kkal" : "-")
-                                    </span>
-                                </div>
-                            </div>
-                        }
-                    </div>
-                }
+                    Menu = Model.AksamMenusu,
+                    Baslik = "🌙 Akşam Yemeği Menüsü",
+                    BosMesaj = "Akşam Yemeği menüsü",
+                    KapaliMesaj = "Bugün akşam yemekhanesi kapalıdır.",
+                    ReturnUrl = Url.Page("/Index", new { SeciliTarih = seciliStr, AktifOgun = OgunTuru.Aksam }) ?? "/",
+                    YemekPuanlari = Model.YemekPuanlari,
+                    KullaniciPuanlari = Model.KullaniciPuanlari
+                })" />
             </div>
 
             <!-- VEJETARYEN MENÜ SEKMESİ -->
             <div class="tab-pane fade @(vejetaryenAktif ? "show active" : "")" id="vejetaryen-pane" role="tabpanel" aria-labelledby="vejetaryen-tab">
-                @if (Model.VejetaryenMenusu == null)
+                <partial name="_GunlukMenuSekmesi" model="@(new GunlukMenuSekmesiViewModel
                 {
-                    <div class="text-center text-muted py-4">
-                        <p class="mb-2">Bu tarih için kayıtlı <strong>Vejetaryen Menü</strong> bulunamadı.</p>
-                        <a asp-page="/Takvim/Index" class="btn btn-sm btn-outline-primary">Aylık Takvime Göz At</a>
-                    </div>
-                }
-                else if (Model.VejetaryenMenusu.TatilMi)
-                {
-                    <div class="alert alert-warning mb-0">
-                        <strong>Resmi Tatil / Hizmet Dışı:</strong>
-                        @(string.IsNullOrWhiteSpace(Model.VejetaryenMenusu.Aciklama) ? "Bugün vejetaryen yemekhane hizmeti kapalıdır." : Model.VejetaryenMenusu.Aciklama)
-                    </div>
-                }
-                else
-                {
-                    var vejToplam = Model.VejetaryenMenusu.ToplamKalori
-                        ?? Model.VejetaryenMenusu.MenuYemekleri.Sum(my => my.Yemek?.Kalori ?? 0);
-
-                    <div class="d-flex justify-content-between align-items-center mb-3">
-                        <h2 class="h5 mb-0">🥗 Vejetaryen Yemek Menüsü</h2>
-                        @if (vejToplam > 0)
-                        {
-                            <span class="badge bg-success fs-6">Toplam Enerji: @vejToplam kkal</span>
-                        }
-                    </div>
-
-                    <div class="row g-3">
-                        @foreach (var satir in Model.VejetaryenMenusu.MenuYemekleri.OrderBy(my => my.Sira))
-                        {
-                            <div class="col-md-6">
-                                <div class="border rounded p-3 h-100 d-flex justify-content-between align-items-center bg-light">
-                                    <div>
-                                        <div class="small text-muted fw-semibold">
-                                            @(satir.Yemek?.Kategori?.Ad ?? $"{satir.Sira}. Çeşit")
-                                        </div>
-                                        <a asp-page="/Yemekler/Detay"
-                                           asp-route-id="@satir.YemekId"
-                                           class="fs-5 fw-bold text-dark text-decoration-none">
-                                            @satir.Yemek?.Ad
-                                        </a>
-                                    </div>
-                                    <span class="badge bg-white text-dark border fs-6">
-                                        @(satir.Yemek?.Kalori != null ? $"{satir.Yemek.Kalori} kkal" : "-")
-                                    </span>
-                                </div>
-                            </div>
-                        }
-                    </div>
-                }
+                    Menu = Model.VejetaryenMenusu,
+                    Baslik = "🥗 Vejetaryen Yemek Menüsü",
+                    BosMesaj = "Vejetaryen Menü",
+                    KapaliMesaj = "Bugün vejetaryen yemekhane hizmeti kapalıdır.",
+                    ReturnUrl = Url.Page("/Index", new { SeciliTarih = seciliStr, AktifOgun = OgunTuru.Vejetaryen }) ?? "/",
+                    YemekPuanlari = Model.YemekPuanlari,
+                    KullaniciPuanlari = Model.KullaniciPuanlari
+                })" />
             </div>
         </div>
     </div>

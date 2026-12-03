@@ -83,9 +83,18 @@ builder.Services.AddDefaultIdentity<IdentityUser>(options =>
 .AddRoles<IdentityRole>()
 .AddEntityFrameworkStores<AuBotDbContext>();
 
-// Servisler: ClosedXML Excel menü ayrıştırma ve yemek puan hesaplama servisleri
+// Servisler: ClosedXML Excel menü ayrıştırma, yemek puan hesaplama ve değerlendirme servisleri
 builder.Services.AddScoped<ExcelMenuServisi>();
 builder.Services.AddScoped<YemekPuanServisi>();
+builder.Services.AddScoped<DegerlendirmeServisi>();
+
+// Kimlik doğrulama çerez yönlendirmelerini özel Türkçe Hesap sayfalarına bağla
+builder.Services.ConfigureApplicationCookie(options =>
+{
+    options.LoginPath = "/Hesap/Giris";
+    options.LogoutPath = "/Hesap/Cikis";
+    options.AccessDeniedPath = "/Hesap/Giris";
+});
 
 var app = builder.Build();
 

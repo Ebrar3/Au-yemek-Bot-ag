@@ -1,0 +1,84 @@
+@using AuBot.Models
+@model GunlukMenuSekmesiViewModel
+
+@if (Model.Menu == null)
+{
+    <div class="text-center text-muted py-4">
+        <p class="mb-2">Bu tarih için kayıtlı <strong>@Model.BosMesaj</strong> bulunamadı.</p>
+        <a asp-page="/Takvim/Index" class="btn btn-sm btn-outline-primary">Aylık Takvime Göz At</a>
+    </div>
+}
+else if (Model.Menu.TatilMi)
+{
+    <div class="alert alert-warning mb-0">
+        <strong>Resmi Tatil / Hizmet Dışı:</strong>
+        @(string.IsNullOrWhiteSpace(Model.Menu.Aciklama) ? Model.KapaliMesaj : Model.Menu.Aciklama)
+    </div>
+}
+else
+{
+    var toplamKalori = Model.Menu.ToplamKalori
+        ?? Model.Menu.MenuYemekleri.Sum(my => my.Yemek?.Kalori ?? 0);
+
+    <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+        <h2 class="h5 mb-0">@Model.Baslik</h2>
+        @if (toplamKalori > 0)
+        {
+            <span class="badge bg-success fs-6">Toplam Enerji: @toplamKalori kkal</span>
+        }
+    </div>
+
+    <div class="row g-3">
+        @foreach (var satir in Model.Menu.MenuYemekleri.OrderBy(my => my.Sira))
+        {
+            var puanVar = Model.YemekPuanlari.TryGetValue(satir.YemekId, out var puanBilgi);
+            var kullaniciPuaniVar = Model.KullaniciPuanlari.TryGetValue((Model.Menu.Id, satir.YemekId), out var kullaniciPuani);
+
+            <div class="col-md-6">
+                <div class="border rounded p-3 h-100 d-flex flex-column justify-content-between bg-light gap-2">
+                    <div class="d-flex justify-content-between align-items-start gap-2">
+                        <div>
+                            <div class="small text-muted fw-semibold">
+                                @(satir.Yemek?.Kategori?.Ad ?? $"{satir.Sira}. Çeşit")
+                            </div>
+                            <a asp-page="/Yemekler/Detay"
+                               asp-route-id="@satir.YemekId"
+                               asp-route-menuId="@Model.Menu.Id"
+                               class="fs-5 fw-bold text-dark text-decoration-none">
+                                @satir.Yemek?.Ad
+                            </a>
+                        </div>
+                        <span class="badge bg-white text-dark border fs-6 text-nowrap">
+                            @(satir.Yemek?.Kalori != null ? $"{satir.Yemek.Kalori} kkal" : "-")
+                        </span>
+                    </div>
+
+                    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 pt-2 border-top">
+                        <div>
+                            @if (puanVar)
+                            {
+                                <a asp-page="/Yemekler/Detay"
+                                   asp-route-id="@satir.YemekId"
+                                   class="badge bg-warning text-dark text-decoration-none">
+                                    ⭐ @puanBilgi.Ortalama.ToString("0.00") (@puanBilgi.Sayi oy)
+                                </a>
+                            }
+                            else
+                            {
+                                <span class="small text-muted">Henüz puan yok</span>
+                            }
+                        </div>
+
+                        <a asp-page="/Degerlendirmeler/Ekle"
+                           asp-route-menuId="@Model.Menu.Id"
+                           asp-route-yemekId="@satir.YemekId"
+                           asp-route-returnUrl="@Model.ReturnUrl"
+                           class="btn btn-sm @(kullaniciPuaniVar ? "btn-outline-success" : "btn-outline-primary") fw-semibold">
+                            @(kullaniciPuaniVar ? $"✏️ Puanım: {kullaniciPuani}/5" : "⭐ Puanla / Yorum Yap")
+                        </a>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+}

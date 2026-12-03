@@ -1,0 +1,101 @@
+@using AuBot.Models
+@using AuBot.Services
+@model DegerlendirmeAlanlariViewModel
+@{
+    var onEki = string.IsNullOrWhiteSpace(Model.AlanOnEki) ? "degerlendirme" : Model.AlanOnEki;
+    var puanErrorId = $"{onEki}-puan-error";
+    var yorumHelpId = $"{onEki}-yorum-help";
+    var yorumCounterId = $"{onEki}-yorum-counter";
+    var yorumId = $"{onEki}-yorum";
+
+    string[] yildizAciklamalari =
+    [
+        "1 Yıldız – Çok Kötü",
+        "2 Yıldız – Kötü",
+        "3 Yıldız – Orta",
+        "4 Yıldız – İyi",
+        "5 Yıldız – Çok İyi"
+    ];
+
+    var puanSunucuHatasi = ViewData.ModelState.TryGetValue(Model.PuanInputAdi, out var pEntry)
+        ? pEntry.Errors.FirstOrDefault()?.ErrorMessage
+        : null;
+    var yorumSunucuHatasi = ViewData.ModelState.TryGetValue(Model.YorumInputAdi, out var yEntry)
+        ? yEntry.Errors.FirstOrDefault()?.ErrorMessage
+        : null;
+}
+
+<p class="small text-muted mb-3">
+    <span aria-hidden="true" class="text-danger fw-bold">*</span> ile işaretli alanların doldurulması zorunludur.
+</p>
+
+<!-- 1–5 Yıldız Puan Seçimi (DOM sırası 1 -> 5 korunmuş erişilebilir radyo grubu) -->
+<fieldset class="rating-fieldset">
+    <legend class="form-label fw-semibold">
+        Puanınız (1–5 Yıldız) <span aria-hidden="true" class="text-danger">*</span>
+    </legend>
+
+    <div class="d-flex flex-wrap align-items-center gap-3">
+        <div class="star-rating">
+            @for (var i = 1; i <= 5; i++)
+            {
+                var radioId = $"{onEki}-puan-{i}";
+                var secili = Model.Puan == i;
+                <div class="star-option">
+                    <input type="radio"
+                           id="@radioId"
+                           name="@Model.PuanInputAdi"
+                           value="@i"
+                           class="visually-hidden"
+                           required
+                           checked="@secili"
+                           data-error="@puanErrorId" />
+                    <label for="@radioId" title="@yildizAciklamalari[i - 1]">
+                        <span aria-hidden="true">★</span>
+                        <span class="visually-hidden">@yildizAciklamalari[i - 1]</span>
+                    </label>
+                </div>
+            }
+        </div>
+
+        <span class="badge bg-light text-dark border px-3 py-2 fs-6" data-rating-text aria-live="polite">
+            @DegerlendirmeServisi.PuanMetni(Model.Puan)
+        </span>
+    </div>
+
+    <div id="@puanErrorId" class="error-msg">
+        <span role="img" aria-label="Hata">❌</span> Lütfen 1 ile 5 arasında bir puan seçiniz.
+    </div>
+
+    @if (!string.IsNullOrWhiteSpace(puanSunucuHatasi))
+    {
+        <div class="text-danger small mt-1 fw-semibold">
+            <span role="img" aria-label="Hata">❌</span> @puanSunucuHatasi
+        </div>
+    }
+</fieldset>
+
+<!-- İsteğe Bağlı Yorum Alanı -->
+<div class="mb-3">
+    <label for="@yorumId" class="form-label fw-semibold">
+        Yorumunuz <span class="text-muted fw-normal small">(İsteğe bağlı)</span>
+    </label>
+    <textarea id="@yorumId"
+              name="@Model.YorumInputAdi"
+              class="form-control"
+              rows="3"
+              maxlength="500"
+              data-counter="@yorumCounterId"
+              aria-describedby="@($"{yorumHelpId} {yorumCounterId}")"
+              placeholder="Yemeğin lezzeti, sıcaklığı, porsiyonu veya sunumu hakkındaki görüşlerinizi paylaşabilirsiniz...">@Model.Yorum</textarea>
+    <div class="d-flex justify-content-between align-items-center mt-1 small text-muted gap-2">
+        <span id="@yorumHelpId">En fazla 500 karakter yazabilirsiniz. Yorum yazmadan yalnızca puan da verebilirsiniz.</span>
+        <span id="@yorumCounterId" class="text-nowrap fw-semibold">@((Model.Yorum?.Length ?? 0)) / 500 karakter</span>
+    </div>
+    @if (!string.IsNullOrWhiteSpace(yorumSunucuHatasi))
+    {
+        <div class="text-danger small mt-1 fw-semibold">
+            <span role="img" aria-label="Hata">❌</span> @yorumSunucuHatasi
+        </div>
+    }
+</div>

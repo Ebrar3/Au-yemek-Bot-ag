@@ -80,7 +80,8 @@
                                     <span class="text-muted small">Henüz puanlanmadı</span>
                                 }
                             </td>
-                            <td class="text-end">
+                            <td class="text-end text-nowrap">
+                                <a asp-page="Detay" asp-route-id="@yemek.Id" asp-fragment="degerlendirme-formu" class="btn btn-sm btn-outline-warning text-dark">⭐ Puanla</a>
                                 <a asp-page="Detay" asp-route-id="@yemek.Id" class="btn btn-sm btn-outline-info">Detay</a>
                                 <a asp-page="Duzenle" asp-route-id="@yemek.Id" class="btn btn-sm btn-outline-primary">Düzenle</a>
                                 <a asp-page="Sil" asp-route-id="@yemek.Id" class="btn btn-sm btn-outline-danger">Sil</a>

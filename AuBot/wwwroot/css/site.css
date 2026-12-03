@@ -21,11 +21,131 @@ body {
   margin-bottom: 60px;
 }
 
-.form-floating > .form-control-plaintext::placeholder, .form-floating > .form-control::placeholder {
-  color: var(--bs-secondary-color);
-  text-align: end;
-}
-
 .form-floating > .form-control-plaintext:focus::placeholder, .form-floating > .form-control:focus::placeholder {
   text-align: start;
+}
+
+/* --- Öğrenci Değerlendirme / Yıldız Puanlama Formları --- */
+.visually-hidden:where(:not(:focus-within, :active)) {
+  position: absolute !important;
+  clip-path: inset(50%) !important;
+  overflow: hidden !important;
+  width: 1px !important;
+  height: 1px !important;
+  margin: -1px !important;
+  padding: 0 !important;
+  border: 0 !important;
+  white-space: nowrap !important;
+}
+
+.rating-fieldset {
+  border: 0;
+  padding: 0;
+  margin: 0 0 1.25rem 0;
+}
+
+.rating-fieldset legend {
+  font-size: 1rem;
+  margin-bottom: 0.35rem;
+}
+
+.star-rating {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.star-option {
+  position: relative;
+  display: inline-flex;
+}
+
+.star-option label {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 48px;
+  min-height: 48px;
+  padding: 0.25rem;
+  font-size: 1.9rem;
+  line-height: 1;
+  color: #cbd5e1;
+  cursor: pointer;
+  border-radius: 0.5rem;
+  user-select: none;
+  transition: color 0.12s ease, transform 0.12s ease, background-color 0.12s ease;
+}
+
+.star-option label:hover {
+  transform: scale(1.08);
+  background-color: #fef3c7;
+}
+
+/* DOM sırası 1 -> 5 korunarak seçili ve önceki yıldızları vurgula */
+.star-option:has(input:checked) label,
+.star-option:has(~ .star-option input:checked) label {
+  color: #f59e0b;
+}
+
+/* Üzerine gelinen yıldız ve öncekileri vurgula */
+.star-rating:hover .star-option label {
+  color: #cbd5e1;
+}
+
+.star-rating:hover .star-option:has(~ .star-option:hover) label,
+.star-rating:hover .star-option:hover label {
+  color: #fbbf24;
+}
+
+.star-option input:focus-visible + label {
+  outline: 3px solid #0b57d0;
+  outline-offset: 2px;
+  background-color: #eff6ff;
+}
+
+@media (pointer: coarse) {
+  .star-option label {
+    min-width: 52px;
+    min-height: 52px;
+  }
+}
+
+.degerlendirme-form .form-control,
+.degerlendirme-form .form-select {
+  font-size: max(1rem, 1em);
+  border-color: #6c757d;
+}
+
+.degerlendirme-form .form-control:focus-visible,
+.degerlendirme-form .form-select:focus-visible {
+  outline: 3px solid #0b57d0;
+  outline-offset: 2px;
+}
+
+.error-msg {
+  display: none;
+  color: #d93025;
+  font-size: 0.875rem;
+  margin-top: 0.35rem;
+  font-weight: 500;
+}
+
+.degerlendirme-form :is(input, select, textarea):is(:user-invalid, .user-invalid-fallback) {
+  border-color: #d93025;
+  background-color: #fce8e6;
+}
+
+.degerlendirme-form :is(input, select, textarea):is(:user-invalid, .user-invalid-fallback) + .error-msg,
+.rating-fieldset:has(input:is(:user-invalid, .user-invalid-fallback)) .error-msg,
+.rating-fieldset.rating-invalid .error-msg {
+  display: block;
+}
+
+.rating-fieldset:has(input:is(:user-invalid, .user-invalid-fallback)) .star-rating,
+.rating-fieldset.rating-invalid .star-rating {
+  border: 1px solid #d93025;
+  background-color: #fce8e6;
+  border-radius: 0.5rem;
+  padding: 0.25rem;
 }

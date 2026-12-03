@@ -1,15 +1,22 @@
 @page "{id:int}"
+@using AuBot.Models
 @using AuBot.Services
 @model AuBot.Pages.Yemekler.DetayModel
 @{
     ViewData["Title"] = $"Yemek Detayı – {Model.SeciliYemek.Ad}";
+    var mevcutKullanici = User.Identity?.Name;
+    var girisReturnUrl = Url.Page("/Yemekler/Detay", new { id = Model.SeciliYemek.Id, menuId = Model.MenuId }) ?? "/";
 }
 
 <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
     <h1 class="h3 mb-0">🍲 @Model.SeciliYemek.Ad</h1>
-    <div class="d-flex gap-2">
+    <div class="d-flex gap-2 flex-wrap">
+        <a href="#degerlendirme-formu" class="btn btn-warning text-dark btn-sm fw-semibold">⭐ Puanla / Yorum Yap</a>
         <a asp-page="Siralama" class="btn btn-outline-warning text-dark btn-sm">🏆 Puan Sıralaması</a>
-        <a asp-page="Duzenle" asp-route-id="@Model.SeciliYemek.Id" class="btn btn-primary btn-sm">Düzenle</a>
+        @if (User.IsInRole("Yonetici"))
+        {
+            <a asp-page="Duzenle" asp-route-id="@Model.SeciliYemek.Id" class="btn btn-primary btn-sm">Düzenle</a>
+        }
         <a asp-page="Index" class="btn btn-secondary btn-sm">Listeye Dön</a>
     </div>
 </div>
@@ -81,6 +88,118 @@
     </div>
 </div>
 
+<!-- Öğrenci Puan Verme ve Yorum Ekleme Formu -->
+<div class="card shadow-sm mb-4" id="degerlendirme-formu">
+    <div class="card-header bg-primary text-white d-flex flex-wrap justify-content-between align-items-center gap-2">
+        <span class="fw-semibold" id="detay-puan-baslik">
+            @(Model.KullaniciMevcutDegerlendirmesi != null
+                ? "✏️ Değerlendirmenizi Güncelleyin"
+                : "⭐ Bu Yemeği Puanlayın ve Yorum Ekleyin")
+        </span>
+        @if (User.Identity?.IsAuthenticated == true)
+        {
+            <a asp-page="/Degerlendirmeler/Index" class="btn btn-sm btn-light text-primary fw-semibold">
+                📝 Tüm Değerlendirmelerim
+            </a>
+        }
+    </div>
+    <div class="card-body">
+        @if (User.Identity?.IsAuthenticated != true)
+        {
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 py-2">
+                <div>
+                    <div class="fw-semibold mb-1">Puan vermek ve yorum yazmak için giriş yapmalısınız.</div>
+                    <div class="small text-muted">
+                        Öğrenci hesabınızla giriş yaparak yemeklere 1–5 arası puan verebilir ve görüşlerinizi paylaşabilirsiniz.
+                    </div>
+                </div>
+                <div class="d-flex gap-2">
+                    <a asp-page="/Hesap/Giris" asp-route-returnUrl="@girisReturnUrl" class="btn btn-primary btn-sm fw-semibold">
+                        🔐 Giriş Yap
+                    </a>
+                    <a asp-page="/Hesap/Kayit" class="btn btn-outline-secondary btn-sm">
+                        📝 Kayıt Ol
+                    </a>
+                </div>
+            </div>
+        }
+        else if (!Model.YemeginMenuleri.Any())
+        {
+            <div class="alert alert-info mb-0">
+                Bu yemek henüz aktif (tatil olmayan) bir yemekhane menüsünde yer almadığı için şu an puanlama yapılamıyor.
+            </div>
+        }
+        else
+        {
+            @if (Model.KullaniciMevcutDegerlendirmesi != null)
+            {
+                <div class="alert alert-warning py-2 small mb-3 d-flex flex-wrap justify-content-between align-items-center gap-2">
+                    <div>
+                        <strong>Mevcut Değerlendirmeniz:</strong> Seçili menü için
+                        <strong>@Model.KullaniciMevcutDegerlendirmesi.Puan / 5</strong> puan verdiniz.
+                        Aşağıdan güncelleyebilirsiniz.
+                        @if (!Model.KullaniciMevcutDegerlendirmesi.Onaylandi)
+                        {
+                            <span class="d-block text-danger mt-1">
+                                Not: Bu değerlendirmeniz şu an yönetici tarafından gizlenmiş / onay bekliyor durumdadır.
+                            </span>
+                        }
+                    </div>
+                    <form method="post"
+                          asp-page-handler="DegerlendirmeSil"
+                          asp-route-id="@Model.SeciliYemek.Id"
+                          asp-route-degerlendirmeId="@Model.KullaniciMevcutDegerlendirmesi.Id"
+                          class="d-inline">
+                        <button type="submit" class="btn btn-sm btn-outline-danger">🗑️ Değerlendirmeyi Sil</button>
+                    </form>
+                </div>
+            }
+
+            <form method="post"
+                  asp-page-handler="Degerlendir"
+                  asp-route-id="@Model.SeciliYemek.Id"
+                  class="degerlendirme-form"
+                  data-degerlendirme-form
+                  aria-labelledby="detay-puan-baslik">
+                <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+
+                <div class="mb-3">
+                    <label for="detay-menu-select" class="form-label fw-semibold">
+                        Değerlendirilen Menü (Tarih – Öğün) <span aria-hidden="true" class="text-danger">*</span>
+                    </label>
+                    <select id="detay-menu-select"
+                            asp-for="SeciliMenuId"
+                            class="form-select"
+                            required
+                            data-error="detay-menu-error">
+                        @foreach (var m in Model.YemeginMenuleri)
+                        {
+                            <option value="@m.MenuId">@m.GorunenAd</option>
+                        }
+                    </select>
+                    <div class="form-text">Bu yemeğin servis edildiği menü tarihini seçebilirsiniz.</div>
+                    <div id="detay-menu-error" class="error-msg">
+                        <span role="img" aria-label="Hata">❌</span> Lütfen bir menü seçiniz.
+                    </div>
+                </div>
+
+                <partial name="_DegerlendirmeAlanlari" model="@(new DegerlendirmeAlanlariViewModel
+                {
+                    Puan = Model.Input.Puan,
+                    Yorum = Model.Input.Yorum,
+                    AlanOnEki = "detay",
+                    PuanInputAdi = "Input.Puan",
+                    YorumInputAdi = "Input.Yorum"
+                })" />
+
+                <button type="submit" class="btn btn-primary fw-semibold px-4">
+                    @(Model.KullaniciMevcutDegerlendirmesi != null ? "💾 Değerlendirmeyi Güncelle" : "⭐ Değerlendirmeyi Gönder")
+                </button>
+            </form>
+        }
+    </div>
+</div>
+
 <!-- Onaylı Öğrenci Yorumları -->
 <div class="card shadow-sm">
     <div class="card-header bg-light d-flex justify-content-between align-items-center">
@@ -90,22 +209,29 @@
     <div class="card-body">
         @if (!Model.OnayliYorumlar.Any())
         {
-            <p class="text-muted mb-0 text-center py-3">Henüz yayınlanmış öğrenci yorumu yok.</p>
+            <p class="text-muted mb-0 text-center py-3">Henüz yayınlanmış öğrenci yorumu yok. İlk yorumu siz yazın!</p>
         }
         else
         {
             <div class="list-group list-group-flush">
                 @foreach (var y in Model.OnayliYorumlar)
                 {
-                    <div class="list-group-item px-0">
-                        <div class="d-flex justify-content-between align-items-center mb-1">
+                    var kendiYorumu = !string.IsNullOrWhiteSpace(mevcutKullanici)
+                        && string.Equals(y.KullaniciId, mevcutKullanici, StringComparison.OrdinalIgnoreCase);
+
+                    <div class="list-group-item px-0 @(kendiYorumu ? "bg-light bg-opacity-50 px-2 rounded" : "")">
+                        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-1">
                             <div>
-                                <span class="badge @(y.Puan >= 4 ? "bg-success" : y.Puan == 3 ? "bg-info text-dark" : "bg-danger")">
+                                <span class="badge @DegerlendirmeServisi.PuanRozetSinifi(y.Puan)">
                                     ⭐ @y.Puan / 5
                                 </span>
                                 <span class="small fw-semibold ms-2">
                                     👤 @(string.IsNullOrWhiteSpace(y.KullaniciId) ? "Öğrenci" : y.KullaniciId)
                                 </span>
+                                @if (kendiYorumu)
+                                {
+                                    <span class="badge bg-primary ms-1">Sizin Yorumunuz</span>
+                                }
                                 @if (y.Menu != null)
                                 {
                                     <span class="small text-muted ms-2">
@@ -125,3 +251,7 @@
         }
     </div>
 </div>
+
+@section Scripts {
+    <script src="~/js/degerlendirme.js" asp-append-version="true"></script>
+}

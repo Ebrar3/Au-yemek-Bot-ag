@@ -38,6 +38,12 @@
                         <li class="nav-item">
                             <a class="nav-link text-dark fw-semibold" asp-area="" asp-page="/Menuler/Index">📋 Menüler</a>
                         </li>
+                        @if (!User.IsInRole("Yonetici"))
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link text-dark fw-semibold" asp-area="" asp-page="/Degerlendirmeler/Ekle">⭐ Puanla</a>
+                            </li>
+                        }
                         @if (User.IsInRole("Yonetici"))
                         {
                             <li class="nav-item">
@@ -69,6 +75,13 @@
                                     }
                                 </a>
                                 <ul class="dropdown-menu dropdown-menu-end">
+                                    <li>
+                                        <a class="dropdown-item" asp-page="/Degerlendirmeler/Ekle">⭐ Yemek Puanla</a>
+                                    </li>
+                                    <li>
+                                        <a class="dropdown-item" asp-page="/Degerlendirmeler/Index">📝 Değerlendirmelerim</a>
+                                    </li>
+                                    <li><hr class="dropdown-divider" /></li>
                                     <li>
                                         <form method="post" asp-page="/Hesap/Cikis">
                                             <button type="submit" class="dropdown-item text-danger">🚪 Çıkış Yap</button>

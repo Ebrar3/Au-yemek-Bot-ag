@@ -1,6 +1,7 @@
 using System.Globalization;
 using AuBot.Data;
 using AuBot.Models;
+using AuBot.Services;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using Microsoft.EntityFrameworkCore;
@@ -10,10 +11,12 @@ namespace AuBot.Pages;
 public class IndexModel : PageModel
 {
     private readonly AuBotDbContext _context;
+    private readonly YemekPuanServisi _puanServisi;
 
-    public IndexModel(AuBotDbContext context)
+    public IndexModel(AuBotDbContext context, YemekPuanServisi puanServisi)
     {
         _context = context;
+        _puanServisi = puanServisi;
     }
 
     [BindProperty(SupportsGet = true)]
@@ -31,6 +34,8 @@ public class IndexModel : PageModel
     public Menu? VejetaryenMenusu { get; set; }
 
     public List<DateOnly> YakinMenuTarihleri { get; set; } = new();
+    public Dictionary<int, (double Ortalama, int Sayi)> YemekPuanlari { get; set; } = new();
+    public Dictionary<(int MenuId, int YemekId), int> KullaniciPuanlari { get; set; } = new();
 
     public async Task OnGetAsync()
     {
@@ -81,6 +86,21 @@ public class IndexModel : PageModel
             .OrderBy(t => t)
             .Take(10)
             .ToListAsync();
+
+        YemekPuanlari = await _puanServisi.TumOrtalamaPuanlariGetirAsync();
+
+        var kullaniciId = User.Identity?.Name;
+        var menuIdler = gununMenuleri.Select(m => m.Id).ToList();
+        if (User.Identity?.IsAuthenticated == true && !string.IsNullOrWhiteSpace(kullaniciId) && menuIdler.Count > 0)
+        {
+            var oylar = await _context.Degerlendirmeler
+                .AsNoTracking()
+                .Where(d => d.KullaniciId == kullaniciId && menuIdler.Contains(d.MenuId))
+                .Select(d => new { d.MenuId, d.YemekId, d.Puan })
+                .ToListAsync();
+
+            KullaniciPuanlari = oylar.ToDictionary(x => (x.MenuId, x.YemekId), x => x.Puan);
+        }
     }
 
     /// <summary>

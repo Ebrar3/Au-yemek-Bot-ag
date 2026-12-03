@@ -1,0 +1,193 @@
+@page
+@using AuBot.Models
+@using AuBot.Services
+@model AuBot.Pages.Degerlendirmeler.EkleModel
+@{
+    ViewData["Title"] = Model.MevcutDegerlendirme != null
+        ? "Değerlendirmeyi Güncelle"
+        : "Yemek Puanla ve Yorum Ekle";
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+    <div>
+        <h1 class="h3 fw-bold mb-1">⭐ Yemek Puanlama ve Yorum Formu</h1>
+        <small class="text-muted">
+            Yemekhane menülerindeki yemeklere 1–5 arası yıldız puanı verebilir ve düşüncelerinizi paylaşabilirsiniz.
+        </small>
+    </div>
+    <div class="d-flex gap-2">
+        <a asp-page="/Degerlendirmeler/Index" class="btn btn-outline-primary btn-sm">📝 Değerlendirmelerim</a>
+        <a asp-page="/Index" class="btn btn-outline-secondary btn-sm">🍽️ Bugünün Menüsü</a>
+    </div>
+</div>
+
+@if (!Model.MenuSecenekleri.Any() || Model.SeciliMenu == null)
+{
+    <div class="alert alert-info shadow-sm">
+        <h2 class="h5 fw-bold mb-1">ℹ️ Değerlendirilecek Aktif Menü Bulunamadı</h2>
+        <p class="mb-0">
+            Şu anda sistemde değerlendirme yapılabilecek aktif (tatil olmayan) menü kaydı bulunmuyor.
+        </p>
+    </div>
+}
+else
+{
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            @if (!Model.YemekSabitMi)
+            {
+                <search class="card shadow-sm mb-4">
+                    <div class="card-header bg-light fw-semibold" id="menu-secim-baslik">
+                        📅 1. Adım: Değerlendirmek İstediğiniz Menüyü Seçin
+                    </div>
+                    <div class="card-body">
+                        <form method="get" class="row g-2 align-items-end" aria-labelledby="menu-secim-baslik">
+                            @if (!string.IsNullOrWhiteSpace(Model.ReturnUrl))
+                            {
+                                <input type="hidden" name="returnUrl" value="@Model.ReturnUrl" />
+                            }
+                            <div class="col-md-9">
+                                <label for="menu-secim-select" class="form-label fw-semibold">Menü (Tarih – Öğün)</label>
+                                <select id="menu-secim-select" name="menuId" class="form-select">
+                                    @foreach (var m in Model.MenuSecenekleri)
+                                    {
+                                        <option value="@m.MenuId" selected="@(m.MenuId == Model.SeciliMenuId)">
+                                            @m.GorunenAd
+                                        </option>
+                                    }
+                                </select>
+                            </div>
+                            <div class="col-md-3">
+                                <button type="submit" class="btn btn-outline-primary w-100">Menüyü Getir</button>
+                            </div>
+                        </form>
+                    </div>
+                </search>
+            }
+
+            <div class="card shadow-sm">
+                <div class="card-header bg-primary text-white fw-semibold" id="puan-form-baslik">
+                    @if (Model.MevcutDegerlendirme != null)
+                    {
+                        <span>✏️ Mevcut Değerlendirmenizi Güncelleyin</span>
+                    }
+                    else
+                    {
+                        <span>⭐ Puan Ver ve Yorum Ekle</span>
+                    }
+                </div>
+                <div class="card-body">
+                    <!-- Seçili Menü Özeti -->
+                    <div class="p-3 mb-4 rounded border bg-light d-flex flex-wrap justify-content-between align-items-center gap-2">
+                        <div>
+                            <div class="small text-muted fw-semibold">Seçili Menü</div>
+                            <div class="fw-bold">@DegerlendirmeServisi.MenuGorunenAdi(Model.SeciliMenu)</div>
+                        </div>
+                        @if (Model.SabitYemek != null)
+                        {
+                            <div class="text-md-end">
+                                <div class="small text-muted fw-semibold">Seçili Yemek</div>
+                                <div class="fw-bold text-primary">
+                                    🍲 @Model.SabitYemek.Ad
+                                    @if (Model.SabitYemek.Kalori.HasValue)
+                                    {
+                                        <span class="badge bg-white text-dark border ms-1">@Model.SabitYemek.Kalori kkal</span>
+                                    }
+                                </div>
+                            </div>
+                        }
+                    </div>
+
+                    @if (Model.MevcutDegerlendirme != null)
+                    {
+                        <div class="alert alert-warning py-2 small mb-3">
+                            <strong>Bilgi:</strong> Bu menüdeki bu yemeği daha önce
+                            <strong>@Model.MevcutDegerlendirme.Puan / 5</strong> puanla değerlendirdiniz.
+                            Aşağıdan puanınızı ve yorumunuzu güncelleyebilirsiniz.
+                            @if (!Model.MevcutDegerlendirme.Onaylandi)
+                            {
+                                <span class="d-block mt-1 text-danger">
+                                    Not: Bu değerlendirmeniz şu an yönetici tarafından gizlenmiş / onay bekliyor durumdadır.
+                                </span>
+                            }
+                        </div>
+                    }
+
+                    <form method="post"
+                          class="degerlendirme-form"
+                          data-degerlendirme-form
+                          aria-labelledby="puan-form-baslik">
+                        <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+
+                        <input type="hidden" asp-for="SeciliMenuId" />
+                        <input type="hidden" asp-for="ReturnUrl" />
+
+                        @if (Model.YemekSabitMi && Model.SabitYemek != null)
+                        {
+                            <input type="hidden" asp-for="SeciliYemekId" />
+                        }
+                        else
+                        {
+                            <div class="mb-3">
+                                <label for="ekle-yemek-select" class="form-label fw-semibold">
+                                    Değerlendirilecek Yemek <span aria-hidden="true" class="text-danger">*</span>
+                                </label>
+                                <select id="ekle-yemek-select"
+                                        asp-for="SeciliYemekId"
+                                        class="form-select"
+                                        required
+                                        data-error="ekle-yemek-error">
+                                    <option value="">-- Menüden yemek seçiniz --</option>
+                                    @foreach (var satir in Model.SeciliMenu.MenuYemekleri.OrderBy(my => my.Sira))
+                                    {
+                                        if (satir.Yemek == null) { continue; }
+                                        var oncekiPuanVar = Model.KullaniciMenuPuanlari.TryGetValue(satir.YemekId, out var oncekiPuan);
+                                        <option value="@satir.YemekId">
+                                            @satir.Yemek.Ad (@(satir.Yemek.Kategori?.Ad ?? "Yemek"))@(oncekiPuanVar ? $" — Mevcut Puanınız: {oncekiPuan}/5" : "")
+                                        </option>
+                                    }
+                                </select>
+                                <div id="ekle-yemek-error" class="error-msg">
+                                    <span role="img" aria-label="Hata">❌</span> Lütfen değerlendirmek istediğiniz yemeği seçiniz.
+                                </div>
+                            </div>
+                        }
+
+                        <partial name="_DegerlendirmeAlanlari" model="@(new DegerlendirmeAlanlariViewModel
+                        {
+                            Puan = Model.Input.Puan,
+                            Yorum = Model.Input.Yorum,
+                            AlanOnEki = "ekle",
+                            PuanInputAdi = "Input.Puan",
+                            YorumInputAdi = "Input.Yorum"
+                        })" />
+
+                        <div class="d-flex flex-wrap gap-2">
+                            <button type="submit" class="btn btn-primary fw-semibold px-4">
+                                @(Model.MevcutDegerlendirme != null ? "💾 Değerlendirmeyi Güncelle" : "⭐ Değerlendirmeyi Gönder")
+                            </button>
+                            @if (!string.IsNullOrWhiteSpace(Model.ReturnUrl) && Url.IsLocalUrl(Model.ReturnUrl))
+                            {
+                                <a href="@Model.ReturnUrl" class="btn btn-outline-secondary">Vazgeç</a>
+                            }
+                            else if (Model.SabitYemek != null)
+                            {
+                                <a asp-page="/Yemekler/Detay" asp-route-id="@Model.SabitYemek.Id" class="btn btn-outline-secondary">
+                                    Yemek Detayına Dön
+                                </a>
+                            }
+                            else
+                            {
+                                <a asp-page="/Index" class="btn btn-outline-secondary">Ana Sayfaya Dön</a>
+                            }
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+@section Scripts {
+    <script src="~/js/degerlendirme.js" asp-append-version="true"></script>
+}

@@ -1,0 +1,61 @@
+@page "{id:int}"
+@using AuBot.Models
+@using AuBot.Services
+@model AuBot.Pages.Degerlendirmeler.DuzenleModel
+@{
+    ViewData["Title"] = "Değerlendirmeyi Düzenle";
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+    <h1 class="h3 fw-bold mb-0">✏️ Değerlendirmeyi Düzenle</h1>
+    <a asp-page="/Degerlendirmeler/Index" class="btn btn-outline-secondary btn-sm">◀ Değerlendirmelerime Dön</a>
+</div>
+
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="card shadow-sm">
+            <div class="card-header bg-primary text-white fw-semibold" id="duzenle-form-baslik">
+                🍲 @(Model.Kayit.Yemek?.Ad ?? $"Yemek #{Model.Kayit.YemekId}")
+            </div>
+            <div class="card-body">
+                @if (Model.Kayit.Menu != null)
+                {
+                    <div class="p-3 mb-3 rounded border bg-light small">
+                        <strong>Menü:</strong> @DegerlendirmeServisi.MenuGorunenAdi(Model.Kayit.Menu)
+                        @if (Model.Kayit.Yemek?.Kategori != null)
+                        {
+                            <span class="badge bg-info text-dark ms-2">@Model.Kayit.Yemek.Kategori.Ad</span>
+                        }
+                    </div>
+                }
+
+                <form method="post"
+                      class="degerlendirme-form"
+                      data-degerlendirme-form
+                      aria-labelledby="duzenle-form-baslik">
+                    <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+
+                    <partial name="_DegerlendirmeAlanlari" model="@(new DegerlendirmeAlanlariViewModel
+                    {
+                        Puan = Model.Input.Puan,
+                        Yorum = Model.Input.Yorum,
+                        AlanOnEki = "duzenle",
+                        PuanInputAdi = "Input.Puan",
+                        YorumInputAdi = "Input.Yorum"
+                    })" />
+
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-primary fw-semibold px-4">
+                            💾 Değişiklikleri Kaydet
+                        </button>
+                        <a asp-page="/Degerlendirmeler/Index" class="btn btn-outline-secondary">Vazgeç</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="~/js/degerlendirme.js" asp-append-version="true"></script>
+}
