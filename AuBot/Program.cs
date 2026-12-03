@@ -55,8 +55,9 @@ builder.Services.AddDefaultIdentity<IdentityUser>(options =>
 .AddRoles<IdentityRole>()
 .AddEntityFrameworkStores<AuBotDbContext>();
 
-// Servisler: ClosedXML Excel menü ayrıştırma servisi
+// Servisler: ClosedXML Excel menü ayrıştırma ve yemek puan hesaplama servisleri
 builder.Services.AddScoped<ExcelMenuServisi>();
+builder.Services.AddScoped<YemekPuanServisi>();
 
 var app = builder.Build();
 
