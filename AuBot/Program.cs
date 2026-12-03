@@ -63,6 +63,7 @@ builder.Services.AddSwaggerGen(options =>
         options.IncludeXmlComments(xmlYolu, includeControllerXmlComments: true);
     }
 });
+
 builder.Services.AddDbContext<AuBotDbContext>(options =>
     options.UseSqlServer(builder.Configuration.GetConnectionString("AuBotDb")));
 
