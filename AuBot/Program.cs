@@ -36,6 +36,7 @@ var builder = WebApplication.CreateBuilder(new WebApplicationOptions
 
 // Add services to the container.
 builder.Services.AddRazorPages();
+builder.Services.AddControllers();
 builder.Services.AddDbContext<AuBotDbContext>(options =>
     options.UseSqlServer(builder.Configuration.GetConnectionString("AuBotDb")));
 
@@ -163,6 +164,7 @@ app.UseAuthorization();
 
 app.UseStaticFiles();
 app.MapStaticAssets();
+app.MapControllers();
 app.MapRazorPages()
    .WithStaticAssets();
 
