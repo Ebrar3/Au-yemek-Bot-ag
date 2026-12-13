@@ -169,7 +169,10 @@ using (var scope = app.Services.CreateScope())
         ("Ekim_2026_Aksam_Menusu.xlsx", OgunTuru.Aksam),
         ("Kasim_2026_Ogle_Menusu.xlsx", OgunTuru.Ogle),
         ("Kasim_2026_Aksam_Menusu.xlsx", OgunTuru.Aksam),
-        ("Kasim_2026_Vejetaryen_Menusu.xlsx", OgunTuru.Vejetaryen)
+        ("Kasim_2026_Vejetaryen_Menusu.xlsx", OgunTuru.Vejetaryen),
+        ("Aralik_2026_Ogle_Menusu.xlsx", OgunTuru.Ogle),
+        ("Aralik_2026_Aksam_Menusu.xlsx", OgunTuru.Aksam),
+        ("Aralik_2026_Vejetaryen_Menusu.xlsx", OgunTuru.Vejetaryen)
     };
 
     foreach (var (dosyaAdi, ogun) in baslangicDosyalari)
