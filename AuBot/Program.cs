@@ -83,10 +83,11 @@ builder.Services.AddDefaultIdentity<IdentityUser>(options =>
 .AddRoles<IdentityRole>()
 .AddEntityFrameworkStores<AuBotDbContext>();
 
-// Servisler: ClosedXML Excel menü ayrıştırma, yemek puan hesaplama ve değerlendirme servisleri
+// Servisler: ClosedXML Excel menü ayrıştırma, yemek puan hesaplama, değerlendirme ve seçenek tabanlı bot servisleri
 builder.Services.AddScoped<ExcelMenuServisi>();
 builder.Services.AddScoped<YemekPuanServisi>();
 builder.Services.AddScoped<DegerlendirmeServisi>();
+builder.Services.AddScoped<BotServisi>();
 
 // Kimlik doğrulama çerez yönlendirmelerini özel Türkçe Hesap sayfalarına bağla
 builder.Services.ConfigureApplicationCookie(options =>
