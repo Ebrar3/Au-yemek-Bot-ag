@@ -124,3 +124,22 @@ git push -u origin hafta6/arife-swagger
 Sohbet ekranı açıldığında kullanıcı metin yazmak zorunda kalmadan tıklanabilir seçenek butonlarıyla ilerler:
 - **Varsayılan Açılış:** Bugünün **Öğle Menüsü** (yemekler, kaloriler ve ortalama puanlar) gösterilir.
 - **Seçenekler:** `⭐ Puanlama`, `🌙 Akşam Yemeği` / `☀️ Öğle Yemeği`, `🥗 Vejetaryen Menü`, `⏭️ Ertesi Günün Menüsü`, `⏮️ Önceki Günün Menüsü`, `🆘 Yardım` (ekip iletişim e-postası).
+
+---
+
+## ⭐ Sohbet İçinden Hızlı Puanlama, 🆘 Yardım ve 🤖 Telegram Botu (7–8. Haftalar – Yılmaz)
+
+**Web sohbeti (`/Sohbet`):**
+- `⭐ Puanlama` → menüdeki yemekler buton olarak gelir → yemeğe tıkla → `⭐`…`⭐⭐⭐⭐⭐` seç → puan `Degerlendirmeler` tablosuna kaydedilir (aynı yemek tekrar puanlanırsa güncellenir). Giriş yapmamış kullanıcıya "Giriş Yap" bağlantısı gösterilir.
+- Üst çubuktaki `🆘 Yardım` butonu ekip iletişim e-postasını tıklanabilir (`mailto:`) olarak gösterir. Adres `appsettings.json → Bot:DestekEposta` ayarından değiştirilir.
+
+**Telegram botu (`Services/TelegramBotServisi.cs`):**
+- Web sohbetindeki butonların aynısı Telegram'da Inline Keyboard olarak gelir (ikisi de `BotServisi`'ni kullanır).
+- Butonlarla puanlama: Telegram puanları `telegram:{chatId}` kullanıcısıyla kaydedilir.
+- `🔔 Günlük Menü Bildirimine Abone Ol` / `🔕 İptal Et` butonları (`/abone`, `/iptal` komutları da çalışır). Aboneler `TelegramAboneleri` tablosunda tutulur; her gün `Telegram:BildirimSaati` (varsayılan `10:30`) saatinde günün öğle menüsü gönderilir.
+- Sunumda beklemeden denemek için: Yönetici girişi yapıp Swagger'dan `POST /api/telegram/bildirim-gonder`. Durum: `GET /api/telegram/durum`.
+
+**Telegram'ı çalıştırma:**
+1. Telegram'da `@BotFather` → `/newbot` → token'ı kopyalayın.
+2. `cd AuBot` → `dotnet user-secrets set "Telegram:BotToken" "TOKEN"`
+3. Uygulamayı başlatın, botunuza `/start` yazın. (Token yoksa bot kapalı kalır, site normal çalışır.)

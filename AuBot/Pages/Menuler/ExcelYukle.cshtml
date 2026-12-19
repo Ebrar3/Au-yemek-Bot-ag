@@ -160,9 +160,30 @@
                     <div class="small fw-semibold mb-2">📂 <code>OrnekMenuler/</code> Klasöründen Tek Tıkla Yükle:</div>
                     <div class="d-grid gap-2">
                         <form method="post" asp-page-handler="OrnekYukle">
-                            <input type="hidden" name="dosyaAdi" value="Kasim_2026_Ogle_Menusu.xlsx" />
+                            <input type="hidden" name="dosyaAdi" value="Aralik_2026_Ogle_Menusu.xlsx" />
                             <input type="hidden" name="ogun" value="@OgunTuru.Ogle" />
                             <button type="submit" class="btn btn-warning text-dark btn-sm w-100 fw-semibold">
+                                ☀️ Aralık 2026 Öğle Menüsünü İçe Aktar
+                            </button>
+                        </form>
+                        <form method="post" asp-page-handler="OrnekYukle">
+                            <input type="hidden" name="dosyaAdi" value="Aralik_2026_Aksam_Menusu.xlsx" />
+                            <input type="hidden" name="ogun" value="@OgunTuru.Aksam" />
+                            <button type="submit" class="btn btn-info text-dark btn-sm w-100 fw-semibold">
+                                🌙 Aralık 2026 Akşam Menüsünü İçe Aktar
+                            </button>
+                        </form>
+                        <form method="post" asp-page-handler="OrnekYukle">
+                            <input type="hidden" name="dosyaAdi" value="Aralik_2026_Vejetaryen_Menusu.xlsx" />
+                            <input type="hidden" name="ogun" value="@OgunTuru.Vejetaryen" />
+                            <button type="submit" class="btn btn-success text-white btn-sm w-100 fw-semibold">
+                                🥗 Aralık 2026 Vejetaryen Menüsünü İçe Aktar
+                            </button>
+                        </form>
+                        <form method="post" asp-page-handler="OrnekYukle">
+                            <input type="hidden" name="dosyaAdi" value="Kasim_2026_Ogle_Menusu.xlsx" />
+                            <input type="hidden" name="ogun" value="@OgunTuru.Ogle" />
+                            <button type="submit" class="btn btn-outline-warning text-dark btn-sm w-100 fw-semibold">
                                 ☀️ Kasım 2026 Öğle Menüsünü İçe Aktar
                             </button>
                         </form>
