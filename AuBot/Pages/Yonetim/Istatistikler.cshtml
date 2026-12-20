@@ -1,0 +1,292 @@
+@page
+@using AuBot.Services
+@model AuBot.Pages.Yonetim.IstatistiklerModel
+@{
+    ViewData["Title"] = "İstatistik Grafikleri ve Güvenlik Denetimi";
+}
+
+<!-- Üst Başlık -->
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+    <div>
+        <h1 class="h3 fw-bold mb-1">📊 Puan / Memnuniyet Grafikleri & Güvenlik Kontrolü</h1>
+        <small class="text-muted">
+            Chart.js ile canlı öğrenci memnuniyet analizleri ve ASP.NET Core User Secrets güvenlik denetim raporu.
+        </small>
+    </div>
+
+    <div class="d-flex gap-2">
+        <a asp-page="/Yonetim/Yorumlar" class="btn btn-outline-primary btn-sm">
+            💬 Yorum Moderasyonu
+        </a>
+        <a asp-page="/Yonetim/Index" class="btn btn-outline-secondary btn-sm">
+            ◀ Yönetici Paneline Dön
+        </a>
+    </div>
+</div>
+
+<!-- 1) Özet KPI Kartları -->
+<div class="row g-3 mb-4">
+    <div class="col-6 col-lg-3">
+        <div class="card border-warning shadow-sm h-100">
+            <div class="card-body py-3">
+                <div class="small text-muted fw-semibold text-uppercase">⭐ Genel Memnuniyet</div>
+                <div class="fs-2 fw-bold text-warning">
+                    @(Model.OnayliDegerlendirme > 0 ? $"{Model.GenelOrtalamaPuan:0.0} / 5" : "—")
+                </div>
+                <div class="small text-muted">Onaylı değerlendirme ortalaması</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-lg-3">
+        <div class="card border-primary shadow-sm h-100">
+            <div class="card-body py-3">
+                <div class="small text-muted fw-semibold text-uppercase">💬 Toplam Oy / Yorum</div>
+                <div class="fs-2 fw-bold text-primary">@Model.ToplamDegerlendirme</div>
+                <div class="small text-muted">
+                    <span class="text-success fw-semibold">@Model.OnayliDegerlendirme onaylı</span> ·
+                    <span class="text-warning fw-semibold">@Model.BekleyenDegerlendirme bekliyor</span>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-lg-3">
+        <div class="card border-info shadow-sm h-100">
+            <div class="card-body py-3">
+                <div class="small text-muted fw-semibold text-uppercase">🍲 Puanlanan Yemek</div>
+                <div class="fs-2 fw-bold text-info">@Model.DegerlendirilenYemekSayisi</div>
+                <div class="small text-muted">En az 1 onaylı oy alan yemek</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-lg-3">
+        <div class="card border-success shadow-sm h-100">
+            <div class="card-body py-3">
+                <div class="small text-muted fw-semibold text-uppercase">🔐 Güvenlik Durumu</div>
+                <div class="fs-2 fw-bold text-success">@Model.GuvenliKontrolSayisi / @Model.GuvenlikKontrolleri.Count</div>
+                <div class="small text-muted">User Secrets & güvenlik denetimi</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@if (Model.ToplamDegerlendirme == 0)
+{
+    <div class="alert alert-info shadow-sm mb-4 d-flex flex-wrap justify-content-between align-items-center gap-2">
+        <div>
+            ℹ️ Henüz öğrenci puanı/yorumu girilmediği için memnuniyet grafikleri boş görünüyor.
+            Hemen test etmek için <strong>Yorum Moderasyonu</strong> ekranından örnek öğrenci yorumları ekleyebilirsiniz.
+        </div>
+        <a asp-page="/Yonetim/Yorumlar" class="btn btn-sm btn-primary">💬 Yorum Moderasyonuna Git</a>
+    </div>
+}
+
+<!-- 2) Chart.js İstatistik Grafikleri -->
+<div class="row g-4 mb-4">
+    <!-- Grafik 1: 1-5 Puan Dağılımı -->
+    <div class="col-lg-6">
+        <div class="card shadow-sm h-100">
+            <div class="card-header bg-light fw-semibold">
+                ⭐ 1–5 Yıldız Puan Dağılımı
+            </div>
+            <div class="card-body">
+                <canvas id="puanDagilimChart" height="230"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <!-- Grafik 2: Kategorilere Göre Ortalama Memnuniyet -->
+    <div class="col-lg-6">
+        <div class="card shadow-sm h-100">
+            <div class="card-header bg-light fw-semibold">
+                📂 Kategorilere Göre Ortalama Memnuniyet Puanı
+            </div>
+            <div class="card-body">
+                <canvas id="kategoriPuanChart" height="230"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <!-- Grafik 3: En Çok Beğenilen Yemekler -->
+    <div class="col-lg-7">
+        <div class="card shadow-sm h-100">
+            <div class="card-header bg-light fw-semibold">
+                🏆 En Çok Beğenilen Yemekler (İlk 8 – Onaylı Puan Ortalaması)
+            </div>
+            <div class="card-body">
+                <canvas id="enBegenilenChart" height="240"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <!-- Grafik 4: Öğünlere Göre Menü ve Değerlendirme Dağılımı -->
+    <div class="col-lg-5">
+        <div class="card shadow-sm h-100">
+            <div class="card-header bg-light fw-semibold">
+                🍽️ Öğün Türlerine Göre Menü & Değerlendirme Sayıları
+            </div>
+            <div class="card-body">
+                <canvas id="ogunDagilimChart" height="240"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 3) User Secrets ve Güvenlik Denetim Paneli -->
+<div class="card shadow-sm mb-4">
+    <div class="card-header bg-dark text-white d-flex flex-wrap justify-content-between align-items-center gap-2">
+        <span class="fw-semibold">🔐 User Secrets & Yapılandırma Güvenlik Denetimi</span>
+        <span class="badge bg-light text-dark">Gizli anahtar değerleri hiçbir zaman ekrana yazdırılmaz</span>
+    </div>
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th style="width: 140px;">Durum</th>
+                        <th style="width: 240px;">Kontrol Başlığı</th>
+                        <th>Tespit Özeti</th>
+                        <th>Güvenlik Önerisi</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var kontrol in Model.GuvenlikKontrolleri)
+                    {
+                        <tr>
+                            <td>
+                                @if (kontrol.Durum == GuvenlikDurumu.Guvenli)
+                                {
+                                    <span class="badge bg-success">✅ Güvenli</span>
+                                }
+                                else if (kontrol.Durum == GuvenlikDurumu.Uyari)
+                                {
+                                    <span class="badge bg-warning text-dark">⚠️ Uyarı</span>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-danger">❌ Risk</span>
+                                }
+                            </td>
+                            <td class="fw-semibold small">@kontrol.Baslik</td>
+                            <td class="small">@kontrol.Ozet</td>
+                            <td class="small text-muted">@kontrol.Oneri</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+    <div class="card-footer bg-light small text-muted">
+        <strong>💡 User Secrets Hızlı Komutları (AuBot klasöründe):</strong>
+        <code class="ms-2">dotnet user-secrets set "Telegram:BotToken" "TELEGRAM_BOT_TOKEN"</code>
+        <span class="mx-2">|</span>
+        <code>dotnet user-secrets list</code>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+    <script>
+        (() => {
+            const puanDagilimi = @Html.Raw(Model.PuanDagilimiJson);
+            const kategoriAdlari = @Html.Raw(Model.KategoriAdlariJson);
+            const kategoriOrtalamalari = @Html.Raw(Model.KategoriOrtalamalariJson);
+            const enBegenilenAdlar = @Html.Raw(Model.EnBegenilenAdlarJson);
+            const enBegenilenPuanlar = @Html.Raw(Model.EnBegenilenPuanlarJson);
+            const ogunAdlari = @Html.Raw(Model.OgunAdlariJson);
+            const ogunMenuSayilari = @Html.Raw(Model.OgunMenuSayilariJson);
+            const ogunDegerlendirmeSayilari = @Html.Raw(Model.OgunDegerlendirmeSayilariJson);
+
+            // 1) 1-5 Yıldız Puan Dağılımı
+            new Chart(document.getElementById("puanDagilimChart"), {
+                type: "bar",
+                data: {
+                    labels: ["1 ⭐", "2 ⭐⭐", "3 ⭐⭐⭐", "4 ⭐⭐⭐⭐", "5 ⭐⭐⭐⭐⭐"],
+                    datasets: [{
+                        label: "Oy Sayısı",
+                        data: puanDagilimi,
+                        backgroundColor: ["#dc3545", "#fd7e14", "#ffc107", "#20c997", "#198754"],
+                        borderRadius: 6
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: { legend: { display: false } },
+                    scales: {
+                        y: { beginAtZero: true, ticks: { precision: 0 } }
+                    }
+                }
+            });
+
+            // 2) Kategorilere Göre Ortalama Memnuniyet
+            new Chart(document.getElementById("kategoriPuanChart"), {
+                type: "bar",
+                data: {
+                    labels: kategoriAdlari,
+                    datasets: [{
+                        label: "Ortalama Puan (0–5)",
+                        data: kategoriOrtalamalari,
+                        backgroundColor: ["#0d6efd", "#6610f2", "#0dcaf0", "#198754"],
+                        borderRadius: 6
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: { legend: { display: false } },
+                    scales: {
+                        y: { beginAtZero: true, max: 5 }
+                    }
+                }
+            });
+
+            // 3) En Çok Beğenilen Yemekler
+            new Chart(document.getElementById("enBegenilenChart"), {
+                type: "bar",
+                data: {
+                    labels: enBegenilenAdlar.length > 0 ? enBegenilenAdlar : ["Henüz onaylı değerlendirme yok"],
+                    datasets: [{
+                        label: "Ortalama Puan",
+                        data: enBegenilenPuanlar.length > 0 ? enBegenilenPuanlar : [0],
+                        backgroundColor: "#0d6efd",
+                        borderRadius: 6
+                    }]
+                },
+                options: {
+                    indexAxis: "y",
+                    responsive: true,
+                    plugins: { legend: { display: false } },
+                    scales: {
+                        x: { beginAtZero: true, max: 5 }
+                    }
+                }
+            });
+
+            // 4) Öğünlere Göre Menü & Değerlendirme Dağılımı
+            new Chart(document.getElementById("ogunDagilimChart"), {
+                type: "bar",
+                data: {
+                    labels: ogunAdlari,
+                    datasets: [
+                        {
+                            label: "Kayıtlı Menü",
+                            data: ogunMenuSayilari,
+                            backgroundColor: "#ffc107",
+                            borderRadius: 6
+                        },
+                        {
+                            label: "Değerlendirme",
+                            data: ogunDegerlendirmeSayilari,
+                            backgroundColor: "#0dcaf0",
+                            borderRadius: 6
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    scales: {
+                        y: { beginAtZero: true, ticks: { precision: 0 } }
+                    }
+                }
+            });
+        })();
+    </script>
+}
