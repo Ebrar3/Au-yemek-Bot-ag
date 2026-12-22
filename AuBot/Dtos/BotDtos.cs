@@ -16,6 +16,10 @@ public static class BotSecenekKodu
     public const string TarihSec = "tarih_sec";
     public const string Puanlama = "puanlama";
     public const string Yardim = "yardim";
+
+    // Hızlı puanlama (Hafta 7 – Yılmaz): "puanla_{yemekId}" yıldızları açar, "puan_{yemekId}_{1-5}" puanı kaydeder
+    public const string YemekSec = "puanla_";
+    public const string PuanVer = "puan_";
 }
 
 /// <summary>

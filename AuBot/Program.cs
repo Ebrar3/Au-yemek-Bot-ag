@@ -89,6 +89,10 @@ builder.Services.AddScoped<YemekPuanServisi>();
 builder.Services.AddScoped<DegerlendirmeServisi>();
 builder.Services.AddScoped<BotServisi>();
 
+// Telegram botu (Hafta 8): arka planda çalışır; token yoksa kapalı kalır. Bildirim API'si için singleton olarak da erişilir.
+builder.Services.AddSingleton<TelegramBotServisi>();
+builder.Services.AddHostedService(sp => sp.GetRequiredService<TelegramBotServisi>());
+
 // Kimlik doğrulama çerez yönlendirmelerini özel Türkçe Hesap sayfalarına bağla
 builder.Services.ConfigureApplicationCookie(options =>
 {

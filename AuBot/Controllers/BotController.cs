@@ -41,7 +41,7 @@ public class BotController : ControllerBase
             Ogun = ogun
         };
 
-        var yanit = await _botServisi.AdimIsleAsync(istek, ct);
+        var yanit = await _botServisi.AdimIsleAsync(istek, GirisYapanKullanici(), ct);
         return Ok(yanit);
     }
 
@@ -55,7 +55,13 @@ public class BotController : ControllerBase
         [FromBody] BotAdimIstegiDto? istek,
         CancellationToken ct = default)
     {
-        var yanit = await _botServisi.AdimIsleAsync(istek, ct);
+        var yanit = await _botServisi.AdimIsleAsync(istek, GirisYapanKullanici(), ct);
         return Ok(yanit);
     }
+
+    /// <summary>
+    /// Hızlı puanlama için giriş yapmış kullanıcının adı (e-posta). Giriş yoksa null.
+    /// </summary>
+    private string? GirisYapanKullanici() =>
+        User.Identity?.IsAuthenticated == true ? User.Identity.Name : null;
 }

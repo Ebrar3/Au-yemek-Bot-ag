@@ -5,6 +5,7 @@
     const btnSohbetSifirla = document.getElementById("btnSohbetSifirla");
     const aktifBaglamRozeti = document.getElementById("aktifBaglamRozeti");
     const botDurumMetni = document.getElementById("botDurumMetni");
+    const btnYardim = document.getElementById("btnYardim");
 
     if (!sohbetAlani) return;
 
@@ -40,7 +41,16 @@
         });
     }
 
+    // Mesajdaki e-posta adresini (Yardım) ve giriş adresini tıklanabilir bağlantıya çevirir
+    function baglantilariEkle(html) {
+        return html
+            .replace(/([\w.+-]+@[\w-]+\.[\w.]+)/g, '<a href="mailto:$1">$1</a>')
+            .replace("/Hesap/Giris", '<a href="/Hesap/Giris">Giriş Yap</a>');
+    }
+
     function butonStili(kod) {
+        if (kod.startsWith("puanla_")) return "btn-outline-dark";
+        if (kod.startsWith("puan_")) return "btn-warning";
         switch (kod) {
             case "aksam":
                 return "btn-outline-info text-dark";
@@ -158,7 +168,7 @@
         const satir = document.createElement("div");
         satir.className = "mesaj-satir bot";
 
-        const mesajSatirlari = htmlKacis(yanit.mesaj || "").replace(/\n/g, "<br>");
+        const mesajSatirlari = baglantilariEkle(htmlKacis(yanit.mesaj || "").replace(/\n/g, "<br>"));
         const menuHtml = menuKartiOlustur(yanit.menu);
 
         const balon = document.createElement("div");
@@ -306,6 +316,11 @@
             if (!tarihSecici.value) return;
             adimGonder("tarih_sec", `📅 ${tarihSecici.value} Menüsünü Göster`, tarihSecici.value);
         });
+    }
+
+    // Üst çubuktaki sabit Yardım butonu (ekip iletişim e-postasını gösterir)
+    if (btnYardim) {
+        btnYardim.addEventListener("click", () => adimGonder("yardim", "🆘 Yardım"));
     }
 
     // Sohbeti sıfırla
