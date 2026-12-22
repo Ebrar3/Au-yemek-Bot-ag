@@ -6,7 +6,7 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
     <NoWarn>$(NoWarn);1591</NoWarn>
-    <UserSecretsId>aubot-75ac51d8-32a8-467e-8a77-abf777eaceb0</UserSecretsId>
+    <UserSecretsId>aubot-ankara-universitesi-2026-secrets</UserSecretsId>
   </PropertyGroup>
 
   <ItemGroup>
