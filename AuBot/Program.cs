@@ -83,10 +83,15 @@ builder.Services.AddDefaultIdentity<IdentityUser>(options =>
 .AddRoles<IdentityRole>()
 .AddEntityFrameworkStores<AuBotDbContext>();
 
-// Servisler: ClosedXML Excel menü ayrıştırma, yemek puan hesaplama ve değerlendirme servisleri
+// Servisler: ClosedXML Excel menü ayrıştırma, yemek puan hesaplama, değerlendirme ve seçenek tabanlı bot servisleri
 builder.Services.AddScoped<ExcelMenuServisi>();
 builder.Services.AddScoped<YemekPuanServisi>();
 builder.Services.AddScoped<DegerlendirmeServisi>();
+builder.Services.AddScoped<BotServisi>();
+
+// Telegram botu (Hafta 8): arka planda çalışır; token yoksa kapalı kalır. Bildirim API'si için singleton olarak da erişilir.
+builder.Services.AddSingleton<TelegramBotServisi>();
+builder.Services.AddHostedService(sp => sp.GetRequiredService<TelegramBotServisi>());
 
 // Kimlik doğrulama çerez yönlendirmelerini özel Türkçe Hesap sayfalarına bağla
 builder.Services.ConfigureApplicationCookie(options =>
@@ -169,7 +174,10 @@ using (var scope = app.Services.CreateScope())
         ("Ekim_2026_Aksam_Menusu.xlsx", OgunTuru.Aksam),
         ("Kasim_2026_Ogle_Menusu.xlsx", OgunTuru.Ogle),
         ("Kasim_2026_Aksam_Menusu.xlsx", OgunTuru.Aksam),
-        ("Kasim_2026_Vejetaryen_Menusu.xlsx", OgunTuru.Vejetaryen)
+        ("Kasim_2026_Vejetaryen_Menusu.xlsx", OgunTuru.Vejetaryen),
+        ("Aralik_2026_Ogle_Menusu.xlsx", OgunTuru.Ogle),
+        ("Aralik_2026_Aksam_Menusu.xlsx", OgunTuru.Aksam),
+        ("Aralik_2026_Vejetaryen_Menusu.xlsx", OgunTuru.Vejetaryen)
     };
 
     foreach (var (dosyaAdi, ogun) in baslangicDosyalari)

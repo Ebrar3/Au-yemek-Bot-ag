@@ -23,6 +23,7 @@ public class AuBotDbContext : IdentityDbContext<IdentityUser>
     public DbSet<MenuYemek> MenuYemekleri { get; set; } = default!;
     public DbSet<Degerlendirme> Degerlendirmeler { get; set; } = default!;
     public DbSet<MenuYukleme> MenuYuklemeleri { get; set; } = default!;
+    public DbSet<TelegramAbone> TelegramAboneleri { get; set; } = default!;
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -51,6 +52,11 @@ public class AuBotDbContext : IdentityDbContext<IdentityUser>
             .WithMany(y => y.Degerlendirmeler)
             .HasForeignKey(d => d.YemekId)
             .OnDelete(DeleteBehavior.Restrict);
+
+        // Telegram aboneliği: her sohbet yalnızca bir kez kayıtlı olabilir
+        modelBuilder.Entity<TelegramAbone>()
+            .HasIndex(t => t.ChatId)
+            .IsUnique();
 
         // Başlangıç (Seed) Kategorileri (Excel menüsündeki 4 sütun sırasına uygun)
         SeedKategoriler(modelBuilder);
